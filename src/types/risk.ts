@@ -1,4 +1,5 @@
 import type { MapPosition, MonitoringStatus } from "@/types/monitoring";
+import type { RiskInput } from "@/domain/risk/risk-types";
 
 export type RiskTarget = "이용자" | "어선" | "해녀";
 export type RiskRegion = "제주 북부" | "제주 동부" | "제주 남부" | "제주 서부";
@@ -35,6 +36,7 @@ export type RiskSummary = {
   score: number;
   label: RiskSummaryLabel;
   description: string;
+  factors: readonly string[];
 };
 
 export type RiskAlert = {
@@ -42,10 +44,9 @@ export type RiskAlert = {
   title: string;
   time: string;
   lines: string[];
-  levelText: string;
   tone: RiskTone;
   icon: RiskIconName;
   markerId?: string;
-  summary: RiskSummary;
+  riskInput: RiskInput;
   environment: MarineEnvironment;
 };

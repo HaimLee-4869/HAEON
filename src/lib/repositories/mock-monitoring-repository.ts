@@ -17,7 +17,10 @@ class MockMonitoringRepository implements MonitoringRepository, RiskRepository {
       alerts: riskAlerts.map((alert) => ({
         ...alert,
         lines: [...alert.lines],
-        summary: { ...alert.summary },
+        riskInput: {
+          ...alert.riskInput,
+          position: alert.riskInput.position ? { ...alert.riskInput.position } : alert.riskInput.position,
+        },
         environment: { ...alert.environment },
       })),
       markers: riskMarkers.map((marker) => ({ ...marker, position: { ...marker.position } })),

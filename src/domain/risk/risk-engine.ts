@@ -1,0 +1,90 @@
+import { createFactor, getRiskLevel, highestFiniteValue, RISK_SCORE_LIMIT } from "./risk-rules.ts";
+import type { RiskFactor, RiskInput, RiskResult } from "./risk-types.ts";
+
+const MINUTE_MS = 60_000;
+
+function elapsedMinutes(from: string | null | undefined, to: string): number | null {
+  if (!from) return null;
+  const fromTime = Date.parse(from);
+  const toTime = Date.parse(to);
+  if (!Number.isFinite(fromTime) || !Number.isFinite(toTime) || toTime < fromTime) return null;
+  return (toTime - fromTime) / MINUTE_MS;
+}
+
+function isPast(timestamp: string | null | undefined, assessedAt: string): boolean {
+  if (!timestamp) return false;
+  const targetTime = Date.parse(timestamp);
+  const assessedTime = Date.parse(assessedAt);
+  return Number.isFinite(targetTime) && Number.isFinite(assessedTime) && assessedTime > targetTime;
+}
+
+function hasStartedWork(startedAt: string | null | undefined, assessedAt: string): boolean {
+  if (!startedAt) return false;
+  const startedTime = Date.parse(startedAt);
+  const assessedTime = Date.parse(assessedAt);
+  return Number.isFinite(startedTime) && Number.isFinite(assessedTime) && startedTime <= assessedTime;
+}
+
+function evaluateInactivity(input: RiskInput): RiskFactor | null {
+  const minutes = elapsedMinutes(input.lastMovementAt, input.assessedAt);
+  if (minutes === null) return null;
+  if (minutes >= 60) return createFactor("prolonged_inactivity", "activity", 35, `마지막 움직임 이후 ${Math.floor(minutes)}분 경과`);
+  if (minutes >= 30) return createFactor("prolonged_inactivity", "activity", 20, `마지막 움직임 이후 ${Math.floor(minutes)}분 경과`);
+  return null;
+}
+
+function evaluateWeatherAlert(input: RiskInput): RiskFactor | null {
+  if (input.weatherAlert === "wave_warning") return createFactor("wave_warning", "weather", 45, "풍랑경보 발효");
+  if (input.weatherAlert === "wave_advisory") return createFactor("wave_advisory", "weather", 25, "풍랑주의보 발효");
+  return null;
+}
+
+function evaluateWind(input: RiskInput): RiskFactor | null {
+  const windSpeed = highestFiniteValue(input.windSpeedMps, input.maxWindSpeedMps);
+  if (windSpeed === null) return null;
+  if (windSpeed >= 10) return createFactor("strong_wind", "weather", 25, `최대 풍속 ${windSpeed.toFixed(1)}m/s`);
+  if (windSpeed >= 8) return createFactor("strong_wind", "weather", 15, `최대 풍속 ${windSpeed.toFixed(1)}m/s`);
+  return null;
+}
+
+function evaluateWave(input: RiskInput): RiskFactor | null {
+  const waveHeight = highestFiniteValue(input.waveHeightM, input.maxWaveHeightM);
+  if (waveHeight === null) return null;
+  if (waveHeight >= 2) return createFactor("high_wave", "weather", 40, `최대 파고 ${waveHeight.toFixed(1)}m`);
+  if (waveHeight >= 1.5) return createFactor("high_wave", "weather", 25, `최대 파고 ${waveHeight.toFixed(1)}m`);
+  return null;
+}
+
+export function calculateRisk(input: RiskInput): RiskResult {
+  const factors: RiskFactor[] = [];
+  const inactivity = evaluateInactivity(input);
+  const weatherAlert = evaluateWeatherAlert(input);
+  const wind = evaluateWind(input);
+  const wave = evaluateWave(input);
+
+  if (inactivity) factors.push(inactivity);
+  if (input.isInDangerZone === true) factors.push(createFactor("danger_zone_entry", "location", 30, "지정 위험구역 진입"));
+  if (input.communicationStatus === "offline") factors.push(createFactor("communication_lost", "device", 20, "장치 통신 끊김"));
+  if (hasStartedWork(input.workStartedAt, input.assessedAt) && isPast(input.plannedWorkEndAt, input.assessedAt)) {
+    factors.push(createFactor("work_overtime", "work", 15, "작업 예정 종료시간 초과"));
+  }
+  if (weatherAlert) factors.push(weatherAlert);
+  if (wind) factors.push(wind);
+  if (wave) factors.push(wave);
+
+  if (typeof input.currentSpeedCms === "number" && Number.isFinite(input.currentSpeedCms) && input.currentSpeedCms >= 50) {
+    factors.push(createFactor("fast_current", "ocean", 20, `유속 ${input.currentSpeedCms.toFixed(0)}cm/s`));
+  }
+  if (typeof input.waterTemperatureC === "number" && Number.isFinite(input.waterTemperatureC) && input.waterTemperatureC <= 12) {
+    factors.push(createFactor("low_water_temperature", "ocean", 20, `저수온 ${input.waterTemperatureC.toFixed(1)}℃`));
+  }
+
+  const weatherRiskCount = [weatherAlert, wind, wave].filter((factor) => factor !== null).length;
+  if (weatherRiskCount >= 2) {
+    const compoundScore = weatherRiskCount === 3 ? 25 : 15;
+    factors.push(createFactor("compound_weather", "weather", compoundScore, `기상특보·풍속·파고 복합위험 ${weatherRiskCount}개`));
+  }
+
+  const score = Math.min(RISK_SCORE_LIMIT, factors.reduce((total, factor) => total + factor.score, 0));
+  return { score, level: getRiskLevel(score), factors };
+}
