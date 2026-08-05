@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import {
   Bell,
   ChevronDown,
@@ -6,12 +9,11 @@ import {
   UserRound,
 } from "lucide-react";
 
-type TopbarProps = {
-  title: string;
-  subtitle: string;
-};
-
-export function Topbar({ title, subtitle }: TopbarProps) {
+export function Topbar() {
+  const pathname = usePathname();
+  const isRiskView = pathname === "/risk";
+  const title = isRiskView ? "AI 위험 예측" : "통합 관제 대시보드";
+  const subtitle = isRiskView ? "실시간 해양 위험 분석 및 대응 현황" : "실시간 해양 안전 모니터링 시스템";
   return (
     <header className="topbar">
       <div className="mobile-brand" aria-hidden="true">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CircleAlert, Minus, Plus, Search, UserRound } from "lucide-react";
 
 const markers = [
@@ -14,7 +15,7 @@ export function MonitoringMap() {
     <section className="panel map-panel">
       <div className="panel-header">
         <h2>실시간 위치 모니터링 <span className="live-badge">● Live</span></h2>
-        <button type="button">AI 위험 예측 보기 →</button>
+        <Link href="/risk">AI 위험 예측 보기 →</Link>
       </div>
       <div className="map-canvas">
         <div className="map-controls">

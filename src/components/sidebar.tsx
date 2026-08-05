@@ -1,3 +1,7 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Bell,
   ChartNoAxesCombined,
@@ -8,24 +12,19 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
-import type { DashboardView } from "@/components/app-shell";
 
 const navigation = [
-  { label: "실시간 관제", icon: LayoutDashboard, view: "monitoring" as const },
+  { label: "실시간 관제", icon: LayoutDashboard, href: "/dashboard" },
   { label: "위치 모니터링", icon: MapPin },
-  { label: "AI 위험 예측", icon: Radar, view: "risk" as const },
+  { label: "AI 위험 예측", icon: Radar, href: "/risk" },
   { label: "알림 관리", icon: Bell },
   { label: "데이터 분석", icon: ChartNoAxesCombined },
   { label: "운영 관리", icon: SlidersHorizontal },
   { label: "시스템 설정", icon: Settings },
 ];
 
-type SidebarProps = {
-  activeView: DashboardView;
-  onViewChange: (view: DashboardView) => void;
-};
-
-export function Sidebar({ activeView, onViewChange }: SidebarProps) {
+export function Sidebar() {
+  const pathname = usePathname();
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -37,22 +36,13 @@ export function Sidebar({ activeView, onViewChange }: SidebarProps) {
 
       <div className="nav-label">관제 메뉴</div>
       <nav className="navigation" aria-label="주요 메뉴">
-        {navigation.map(({ label, icon: Icon, view }) => {
-          const active = view === activeView;
-          return (
-          <button
-            className={active ? "active" : undefined}
-            type="button"
-            key={label}
-            aria-current={active ? "page" : undefined}
-            onClick={view ? () => onViewChange(view) : undefined}
-          >
-            <span className="nav-icon" aria-hidden="true">
-              <Icon />
-            </span>
-            <span>{label}</span>
-          </button>
-          );
+        {navigation.map(({ label, icon: Icon, href }) => {
+          const content = <><span className="nav-icon" aria-hidden="true"><Icon /></span><span>{label}</span></>;
+          if (href) {
+            const active = pathname === href;
+            return <Link className={active ? "active" : undefined} href={href} aria-current={active ? "page" : undefined} key={label}>{content}</Link>;
+          }
+          return <button className="disabled" type="button" disabled title="준비 중" key={label}>{content}</button>;
         })}
       </nav>
 
