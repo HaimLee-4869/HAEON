@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
+import { MonitoringDashboard } from "@/components/monitoring-dashboard";
 
 export function AppShell() {
   return (
@@ -7,7 +8,9 @@ export function AppShell() {
       <Sidebar />
       <main className="main-area">
         <Topbar />
-        <div className="content-area" aria-label="관제 콘텐츠 영역" />
+        <div className="content-area">
+          <MonitoringDashboard />
+        </div>
       </main>
     </div>
   );
