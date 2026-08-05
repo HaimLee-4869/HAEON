@@ -1,0 +1,5 @@
+[
+  {"deviceCode":"TW-JEJU-0003","userCode":"USER-0003","latitude":33.2456,"longitude":126.5632,"speedKmh":5.1,"batteryLevel":61,"signalStrength":-80,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T02:00:00.000Z","sequenceNumber":3000},
+  {"deviceCode":"TW-JEJU-0003","userCode":"USER-0003","latitude":33.2465,"longitude":126.5643,"speedKmh":5.4,"batteryLevel":60,"signalStrength":-82,"activityStatus":"DANGER_ZONE","emergencyButton":false,"measuredAt":"2026-08-06T02:01:00.000Z","sequenceNumber":3001},
+  {"deviceCode":"TW-JEJU-0003","userCode":"USER-0003","latitude":33.24695,"longitude":126.56485,"speedKmh":5.6,"batteryLevel":59,"signalStrength":-84,"activityStatus":"DANGER_ZONE","emergencyButton":true,"measuredAt":"2026-08-06T02:02:00.000Z","sequenceNumber":3002}
+]
