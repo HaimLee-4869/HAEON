@@ -1,0 +1,43 @@
+import {
+  Bell,
+  ChevronDown,
+  RefreshCw,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
+
+export function Topbar() {
+  return (
+    <header className="topbar">
+      <div className="mobile-brand" aria-hidden="true">
+        <ShieldCheck />
+      </div>
+
+      <div className="page-title">
+        <h1>통합 관제 대시보드</h1>
+        <p>실시간 해양 안전 모니터링 시스템</p>
+      </div>
+
+      <div className="top-actions">
+        <div className="connection-status">
+          <RefreshCw aria-hidden="true" />
+          <i className="status-dot" aria-hidden="true" />
+          <span>실시간 연결</span>
+        </div>
+
+        <button className="notification-button" type="button" aria-label="알림 3건">
+          <Bell aria-hidden="true" />
+          <span className="notification-badge">3</span>
+        </button>
+
+        <button className="profile-button" type="button">
+          <span className="avatar" aria-hidden="true">
+            <UserRound />
+          </span>
+          <span>관제 관리자</span>
+          <ChevronDown className="profile-chevron" aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+  );
+}
