@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HAEON SAFE 관제 플랫폼 V3</title>
+  <style>
+    :root {
+      --brand: #5b31e6;
+      --brand-2: #6d42f5;
+      --brand-soft: #efeaff;
+      --ink: #1b1e2b;
+      --muted: #747b8f;
+      --line: #e8eaf1;
+      --panel: #ffffff;
+      --bg: #f6f7fb;
+      --safe: #1ea66a;
+      --caution: #f5aa1c;
+      --warning: #f07d2f;
+      --danger: #e54242;
+      --offline: #9aa0af;
+      --shadow: 0 14px 40px rgba(37, 32, 72, .08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", Inter, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    .icon-sm { width: 16px; height: 16px; }
+    .icon-lg { width: 24px; height: 24px; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 264px 1fr;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 26px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 26px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: -.04em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand-2), #3d20c6);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(91, 49, 230, .28);
+    }
+    .brand-mark .icon { width: 23px; height: 23px; stroke-width: 1.7; }
+
+    .nav-label {
+      color: #a0a4b3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: 0 14px 9px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #596071;
+      text-align: left;
+      transition: .18s ease;
+    }
+
+    .nav button:hover { background: #f5f3ff; color: var(--brand); }
+    .nav button.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #7146f4);
+      box-shadow: 0 12px 24px rgba(91, 49, 230, .22);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 20px;
+    }
+    .nav-icon .icon { width: 19px; height: 19px; }
+
+    .side-orgs {
+      margin-top: auto;
+      background: #fbfbfe;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .side-orgs h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .org-list {
+      display: grid;
+      gap: 10px;
+      color: #62697b;
+      font-size: 12px;
+    }
+
+    .org-item { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--safe); }
+
+    .main {
+      min-width: 0;
+      padding: 0 28px 34px;
+    }
+
+    .topbar {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(246, 247, 251, .88);
+      backdrop-filter: blur(18px);
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: -.04em;
+    }
+
+    .page-title p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 12px;
+      color: #596071;
+    }
+
+    .icon-btn, .profile-btn {
+      height: 42px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      color: #4f5566;
+    }
+
+    .icon-btn { width: 42px; display: grid; place-items: center; position: relative; }
+    .icon-btn .icon { width: 20px; height: 20px; }
+    .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      border: 2px solid var(--bg);
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+    }
+    .avatar .icon { width: 16px; height: 16px; stroke-width: 2; }
+    .profile-btn > .icon { width: 15px; height: 15px; color: #8e94a4; }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fade .22s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: stretch;
+      height: calc(100vh - 116px);
+      height: calc(100dvh - 116px);
+      min-height: 620px;
+    }
+
+    .stack { display: grid; gap: 18px; }
+    .dashboard-grid > .stack:first-child {
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-height: 0;
+    }
+    .right-stack {
+      height: 100%;
+      min-height: 0;
+      grid-template-rows: 1fr 1.45fr 1fr;
+    }
+    .right-stack > .panel { min-height: 0; }
+    .right-stack > .panel:nth-child(2) {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .right-stack > .panel:nth-child(2) .alerts {
+      flex: 1;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #f0f1f6;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .live {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e9f8f0;
+      color: var(--safe);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .map-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .map-wrap {
+      position: relative;
+      min-height: 480px;
+      background:
+        radial-gradient(circle at 18% 14%, rgba(255,255,255,.8), transparent 24%),
+        linear-gradient(180deg, #dcefff 0%, #cfe8fb 72%, #c7e2f6 100%);
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .dashboard-grid .map-wrap {
+      min-height: 360px;
+    }
+
+    .map-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.38) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.38) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: .26;
+    }
+
+    .jeju {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: min(76%, 820px);
+      transform: translate(-50%, -50%) rotate(-2deg);
+      filter: drop-shadow(0 20px 32px rgba(70, 109, 136, .25));
+    }
+
+    .jeju path {
+      fill: #eef2d9;
+      stroke: #d8dfbf;
+      stroke-width: 4;
+    }
+
+    .jeju .road { fill: none; stroke: #e8cf99; stroke-width: 2; opacity: .8; }
+    .jeju .ridge { fill: none; stroke: #d7e4c4; stroke-width: 3; opacity: .55; }
+
+    .map-controls {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      display: grid;
+      gap: 8px;
+      z-index: 4;
+    }
+
+    .map-control {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.9);
+      background: rgba(255,255,255,.92);
+      border-radius: 11px;
+      color: #566074;
+      box-shadow: 0 6px 16px rgba(45,65,85,.12);
+    }
+
+    .marker {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      border: 4px solid rgba(255,255,255,.92);
+      box-shadow: 0 9px 18px rgba(41,54,77,.25);
+      z-index: 5;
+      transition: transform .18s ease;
+    }
+    .marker:hover { transform: scale(1.08); }
+    .marker .icon { width: 17px; height: 17px; stroke-width: 2.3; }
+    .marker.safe { background: var(--safe); }
+    .marker.caution { background: var(--caution); }
+    .marker.danger { background: var(--danger); }
+    .marker.focus { background: var(--brand); }
+    .marker::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .08;
+      z-index: -1;
+    }
+
+    .marker-card {
+      position: absolute;
+      left: 33%;
+      top: 36%;
+      width: 248px;
+      z-index: 7;
+      background: rgba(255,255,255,.97);
+      border: 1px solid #ebeaf5;
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(53,42,100,.18);
+      padding: 16px;
+    }
+
+    .marker-card h4 { margin: 0 0 10px; font-size: 14px; }
+    .marker-card dl { margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 6px 8px; font-size: 12px; }
+    .marker-card dt { color: #9095a5; }
+    .marker-card dd { margin: 0; color: #404657; font-weight: 650; }
+    .marker-card button {
+      width: 100%;
+      border: 0;
+      color: white;
+      background: linear-gradient(135deg, var(--brand), #7146f4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 13px;
+      font-weight: 800;
+    }
+
+    .legend {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.93);
+      border: 1px solid rgba(255,255,255,.95);
+      box-shadow: 0 8px 24px rgba(55,75,95,.12);
+      white-space: nowrap;
+      font-size: 11px;
+      color: #5e6474;
+    }
+
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .legend i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 13px 12px;
+      border-radius: 15px;
+      background: #fafbfe;
+      border: 1px solid #eef0f5;
+    }
+    .metric-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .metric-value { margin-top: 10px; font-size: 27px; font-weight: 850; letter-spacing: -.04em; }
+    .metric-sub { margin-top: 5px; font-size: 10px; color: #8c91a1; }
+
+    .risk-card { padding: 20px; }
+    .risk-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .gauge {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: conic-gradient(var(--brand) 0 64%, #ece8ff 64% 100%);
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex: 0 0 108px;
+    }
+    .gauge::after {
+      content: "";
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+    }
+    .gauge strong { z-index: 1; font-size: 24px; color: var(--brand); }
+    .risk-copy small { color: var(--muted); }
+    .risk-copy h3 { margin: 6px 0 8px; color: #c85c20; font-size: 22px; }
+    .risk-copy p { margin: 0; font-size: 12px; color: #646b7d; line-height: 1.6; }
+
+    .alerts { display: grid; }
+    .alert-item {
+      display: grid;
+      grid-template-columns: 40px minmax(0,1fr) auto;
+      gap: 11px;
+      align-items: center;
+      padding: 15px 18px;
+      border-top: 1px solid #f0f1f6;
+    }
+    .alert-item:first-child { border-top: 0; }
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .alert-icon .icon { width: 20px; height: 20px; stroke-width: 2; }
+    .alert-icon.red { background: #fff0f0; color: var(--danger); }
+    .alert-icon.orange { background: #fff5e6; color: var(--warning); }
+    .alert-icon.blue { background: #edf3ff; color: #3869da; }
+    .alert-body strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .alert-body span { color: var(--muted); font-size: 11px; }
+    .alert-time { color: #9aa0af; font-size: 10px; }
+
+    .org-icons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      padding: 18px;
+    }
+    .org-icon { text-align: center; color: #686f80; font-size: 10px; font-weight: 650; }
+    .org-icon .bubble {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 8px;
+      border-radius: 50%;
+      background: #f4f6fa;
+      border: 1px solid #edf0f5;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .org-icon .bubble svg { width: 32px; height: 32px; display:block; }
+    .org-icon .bubble.ministry { background: #f7f9fc; }
+    .org-icon .bubble.coastguard { background: #f2f5fa; color: #143f73; }
+    .org-icon .bubble.local { background: #f0f4fb; color: #315d9f; }
+    .org-icon .bubble.fishery { background: #f2f2f7; color: #55627a; }
+    .org-icon .bubble.family { background: #f1efff; color: var(--brand); }
+
+    .flow {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      align-items: stretch;
+      padding: 18px;
+    }
+    .flow-step {
+      position: relative;
+      text-align: center;
+      padding: 8px 10px;
+    }
+    .flow-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -8px;
+      top: 28px;
+      color: var(--brand);
+      font-size: 24px;
+      font-weight: 400;
+    }
+    .flow-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 8px;
+      border-radius: 14px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .flow-step b { display: block; color: var(--brand); font-size: 13px; }
+    .flow-step span { display: block; color: var(--muted); margin-top: 4px; font-size: 10px; }
+
+    /* Risk view */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 300px minmax(0,1fr) 320px;
+      gap: 18px;
+      align-items: stretch;
+      height: calc(100vh - 116px);
+      height: calc(100dvh - 116px);
+      min-height: 620px;
+    }
+    .risk-grid > .panel,
+    .risk-grid > .stack { min-height: 0; }
+    .risk-grid > .map-card { height: 100%; }
+    .risk-grid > .stack:last-child {
+      height: 100%;
+      grid-template-rows: 1fr 1.15fr .9fr;
+    }
+    .risk-grid > .stack:last-child > .panel {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #f0f1f6;
+    }
+    .segmented { display: flex; gap: 8px; flex-wrap: wrap; }
+    .segmented button, .select-lite {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #5f6678;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+    .segmented button.active { background: #0d7a59; color: #fff; border-color: #0d7a59; }
+
+    .risk-map {
+      min-height: 0;
+      flex: 1;
+    }
+    .coastline {
+      position: absolute;
+      inset: 12% 12%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .coastline path { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 12; }
+    .coast-safe { stroke: var(--safe); }
+    .coast-caution { stroke: #f3c622; }
+    .coast-danger { stroke: var(--danger); }
+
+    .buoy {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(49,112,203,.14);
+      border: 1px solid rgba(49,112,203,.25);
+      display: grid;
+      place-items: center;
+      z-index: 5;
+    }
+    .buoy::after {
+      content: "";
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: block;
+      background: #3575cf;
+    }
+    .buoy .icon { position:absolute; width:16px; height:16px; color:#fff; z-index:1; stroke-width:2; }
+
+    .alert-list-panel {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .alert-list-panel .risk-alert {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .risk-alert {
+      padding: 16px;
+      border-top: 1px solid #f0f1f6;
+    }
+    .risk-alert:first-of-type { border-top: 0; }
+    .risk-alert .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .risk-alert strong { font-size: 14px; }
+    .risk-alert-title { display:flex; align-items:center; gap:8px; }
+    .risk-alert-title .icon { width:17px; height:17px; stroke-width:2; flex:0 0 17px; }
+    .risk-alert time { color: #858b9a; font-size: 11px; }
+    .risk-alert p { margin: 8px 0 0; color: #697083; font-size: 11px; line-height: 1.65; }
+    .risk-alert.red strong { color: var(--danger); }
+    .risk-alert.orange strong { color: #d47a1b; }
+    .risk-alert.blue strong { color: #3168ca; }
+
+    .status-list { padding: 16px; display: grid; gap: 12px; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .status-row span:first-child { color: #646b7c; }
+    .status-row b { font-size: 13px; }
+
+    .marine-list { padding: 16px; display: grid; gap: 13px; }
+    .marine-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .marine-row span { color: #6a7182; }
+    .marine-row b { color: #303647; }
+
+    .mobile-top { display: none; }
+
+    @media (min-width: 1261px) and (max-height: 820px) {
+      .main { padding-bottom: 18px; }
+      .topbar { height: 70px; }
+      .dashboard-grid,
+      .risk-grid {
+        height: calc(100vh - 88px);
+        height: calc(100dvh - 88px);
+        min-height: 560px;
+      }
+      .panel-head { min-height: 54px; padding: 12px 16px; }
+      .metrics { padding: 12px; gap: 8px; }
+      .metric { padding: 10px; }
+      .metric-value { margin-top: 7px; font-size: 23px; }
+      .risk-card { padding: 16px; }
+      .risk-card .panel-title { margin-bottom: 12px !important; }
+      .gauge { width: 94px; height: 94px; flex-basis: 94px; }
+      .gauge::after { width: 66px; height: 66px; }
+      .alert-item { padding: 11px 14px; }
+      .org-icons { padding: 12px; }
+      .org-icon .bubble { width: 44px; height: 44px; margin-bottom: 6px; }
+      .org-icon .bubble svg { width: 28px; height: 28px; }
+      .risk-alert { padding: 11px 14px; }
+      .risk-alert p { margin-top: 5px; line-height: 1.45; }
+      .marine-list, .status-list { padding: 12px 16px; gap: 9px; }
+    }
+
+    @media (max-width: 1260px) {
+      .dashboard-grid,
+      .risk-grid { height: auto; min-height: 0; align-items: start; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .dashboard-grid > .stack:first-child { grid-template-rows: auto; }
+      .right-stack {
+        height: auto;
+        grid-template-columns: repeat(3, minmax(0,1fr));
+        grid-template-rows: auto;
+        display: grid;
+      }
+      .right-stack > .panel:nth-child(2) .alerts { grid-template-rows: auto; }
+      .risk-grid { grid-template-columns: 270px minmax(0,1fr); }
+      .risk-grid .risk-map { min-height: 610px; }
+      .alert-list-panel { height: auto; }
+      .alert-list-panel .risk-alert { flex: none; }
+      .risk-grid > .stack:last-child {
+        grid-column: 1 / -1;
+        height: auto;
+        grid-template-columns: repeat(3, minmax(0,1fr));
+        grid-template-rows: auto;
+        display: grid;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 88px 1fr; }
+      .sidebar { padding: 20px 12px; }
+      .brand { justify-content: center; padding-inline: 0; }
+      .brand span, .nav button span, .nav-label, .side-orgs { display: none; }
+      .nav button { justify-content: center; padding: 13px; }
+      .main { padding-inline: 18px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .metric:last-child { grid-column: span 2; }
+      .right-stack { grid-template-columns: 1fr; }
+      .risk-grid { grid-template-columns: 1fr; }
+      .risk-grid > .stack:last-child { grid-column: auto; grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -15px; }
+    }
+
+    @media (max-width: 680px) {
+      .app { display: block; }
+      .sidebar { display: none; }
+      .main { padding: 0 12px 24px; }
+      .topbar { height: 72px; }
+      .page-title h1 { font-size: 19px; }
+      .page-title p, .connection, .profile-btn span { display: none; }
+      .mobile-top { display: flex; align-items: center; gap: 10px; }
+      .mobile-logo { width: 34px; height: 34px; border-radius: 11px; color: white; background: var(--brand); display: grid; place-items: center; }
+      .mobile-logo .icon { width:20px; height:20px; }
+      .map-wrap, .risk-map { min-height: 510px; }
+      .marker-card { left: 14px; right: 14px; top: auto; bottom: 64px; width: auto; }
+      .legend { max-width: calc(100% - 24px); overflow-x: auto; justify-content: flex-start; }
+      .metrics { grid-template-columns: 1fr; }
+      .metric:last-child { grid-column: auto; }
+      .org-icons { grid-template-columns: repeat(3, 1fr); }
+      .top-actions { gap: 6px; }
+      .icon-btn { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="icon-logo" viewBox="0 0 24 24">
+    <path d="M12 2.5 20 5.6v5.8c0 4.8-3 8.2-8 10.1-5-1.9-8-5.3-8-10.1V5.6L12 2.5Z"/>
+    <path d="M7.7 13.5c1.5-1.6 3-1.7 4.4-.2 1.5 1.6 3 1.4 4.5-.4"/>
+    <path d="M9 9.2h6M12 7v4.4"/>
+  </symbol>
+  <symbol id="icon-dashboard" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+    <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+  </symbol>
+  <symbol id="icon-map-pin" viewBox="0 0 24 24">
+    <path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+  </symbol>
+  <symbol id="icon-risk" viewBox="0 0 24 24">
+    <path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+    <path d="M12 9v4.5"/><path d="M12 17h.01"/>
+  </symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>
+  </symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24">
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+  </symbol>
+  <symbol id="icon-operations" viewBox="0 0 24 24">
+    <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+    <path d="m8.1 7.4 2.6 7.5M15.9 7.4l-2.6 7.5M8.5 6h7"/>
+  </symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1-2.8 2.8-.1-.1a1.8 1.8 0 0 0-2-.4 1.8 1.8 0 0 0-1.1 1.6V21h-4v-.1A1.8 1.8 0 0 0 8.8 19a1.8 1.8 0 0 0-2 .4l-.1.1-2.8-2.8.1-.1a1.8 1.8 0 0 0 .4-2A1.8 1.8 0 0 0 2.8 13H2v-4h.8a1.8 1.8 0 0 0 1.6-1.1 1.8 1.8 0 0 0-.4-2l-.1-.1L6.7 3l.1.1a1.8 1.8 0 0 0 2 .4A1.8 1.8 0 0 0 9.9 2H14v.1a1.8 1.8 0 0 0 1.1 1.6 1.8 1.8 0 0 0 2-.4l.1-.1L20 6l-.1.1a1.8 1.8 0 0 0-.4 2A1.8 1.8 0 0 0 21.1 9h.9v4h-.9a1.8 1.8 0 0 0-1.7 2Z"/>
+  </symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+  </symbol>
+  <symbol id="icon-users" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 16a5 5 0 0 1 7 4"/>
+  </symbol>
+  <symbol id="icon-family" viewBox="0 0 24 24">
+    <circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="13" r="2.4"/>
+    <path d="M2.5 20a4.5 4.5 0 0 1 9 0M12.5 20a4.5 4.5 0 0 1 9 0M8 20a4 4 0 0 1 8 0"/>
+  </symbol>
+  <symbol id="icon-building" viewBox="0 0 24 24">
+    <path d="M3 9h18L12 3 3 9Z"/><path d="M5 9v9M9 9v9M15 9v9M19 9v9M3 21h18M2 18h20"/>
+  </symbol>
+  <symbol id="icon-anchor" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 11H2M22 11h-3M4 15c1.4 4 4 6 8 6s6.6-2 8-6M4 15l-2 1M20 15l2 1"/>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+  </symbol>
+  <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="icon-sync" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5M19 7a8 8 0 0 0-13-2M5 17a8 8 0 0 0 13 2"/></symbol>
+  <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/></symbol>
+  <symbol id="icon-clock-user" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 10-4.5"/><circle cx="17" cy="17" r="4"/><path d="M17 15v2l1.5 1"/></symbol>
+  <symbol id="icon-coastguard" viewBox="0 0 24 24"><path d="M12 2.5 20 5.6v5.8c0 4.8-3 8.2-8 10.1-5-1.9-8-5.3-8-10.1V5.6L12 2.5Z"/><path d="M12 7v9M8 11h8M8.5 16c1.1 1 2.3 1.5 3.5 1.5s2.4-.5 3.5-1.5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></div>
+      <span>HAEON SAFE</span>
+    </div>
+
+    <div class="nav-label">관제 메뉴</div>
+    <nav class="nav" aria-label="주요 메뉴">
+      <button class="active" data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"/></svg></span><span>실시간 관제</span>
+      </button>
+      <button data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-map-pin"/></svg></span><span>위치 모니터링</span>
+      </button>
+      <button data-view="risk">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg></span><span>AI 위험 예측</span>
+      </button>
+      <button data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg></span><span>알림 관리</span>
+      </button>
+      <button data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg></span><span>데이터 분석</span>
+      </button>
+      <button data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-operations"/></svg></span><span>운영 관리</span>
+      </button>
+      <button data-view="dashboard">
+        <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg></span><span>시스템 설정</span>
+      </button>
+    </nav>
+
+    <section class="side-orgs" aria-label="연계 기관">
+      <h4>연계 기관</h4>
+      <div class="org-list">
+        <div class="org-item"><i class="dot"></i>해양수산부</div>
+        <div class="org-item"><i class="dot"></i>지자체·어촌계</div>
+        <div class="org-item"><i class="dot"></i>해양경찰청</div>
+        <div class="org-item"><i class="dot"></i>가족·보호자</div>
+      </div>
+    </section>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-top"><div class="mobile-logo"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-logo"/></svg></div></div>
+      <div class="page-title">
+        <h1 id="pageHeading">통합 관제 대시보드</h1>
+        <p id="pageSubheading">실시간 해양 안전 모니터링 시스템</p>
+      </div>
+      <div class="top-actions">
+        <div class="connection"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-sync"/></svg><i class="dot"></i>실시간 연결</div>
+        <button class="icon-btn" aria-label="알림"><svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg><span class="badge">3</span></button>
+        <button class="profile-btn"><span class="avatar"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></span><span>관제 관리자</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"/></svg></button>
+      </div>
+    </header>
+
+    <!-- Dashboard view -->
+    <section class="view active" id="dashboardView">
+      <div class="dashboard-grid">
+        <div class="stack">
+          <section class="panel map-card">
+            <div class="panel-head">
+              <div class="panel-title">실시간 위치 모니터링 <span class="live">● Live</span></div>
+              <button class="link-btn" data-go-risk>AI 위험 예측 보기 →</button>
+            </div>
+            <div class="map-wrap">
+              <div class="map-controls">
+                <button class="map-control" aria-label="검색"><svg class="icon" style="margin:auto" aria-hidden="true"><use href="#icon-search"/></svg></button>
+                <button class="map-control" aria-label="확대">＋</button>
+                <button class="map-control" aria-label="축소">−</button>
+              </div>
+
+              <svg class="jeju" viewBox="0 0 900 520" aria-label="제주도 지도">
+                <path d="M82 251C120 160 213 93 324 72C445 49 591 69 708 125C790 164 844 229 823 291C803 351 724 401 624 431C510 465 362 475 239 438C133 406 47 339 82 251Z"/>
+                <path class="road" d="M130 255C220 190 309 155 423 147C557 137 675 174 783 245"/>
+                <path class="road" d="M175 360C286 317 374 306 470 318C574 330 670 360 747 377"/>
+                <path class="road" d="M266 97C309 169 342 239 367 432"/>
+                <path class="road" d="M610 98C569 173 544 254 529 434"/>
+                <path class="ridge" d="M345 267C394 215 482 198 542 251C588 292 552 351 474 360C392 369 322 326 345 267Z"/>
+              </svg>
+
+              <button class="marker safe" style="left:26%;top:33%" aria-label="안전 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+              <button class="marker safe" style="left:20%;top:57%" aria-label="안전 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+              <button class="marker caution" style="left:65%;top:60%" aria-label="주의 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+              <button class="marker caution" style="left:74%;top:30%" aria-label="주의 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+              <button class="marker danger" style="left:79%;top:47%" aria-label="위험 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg></button>
+              <button class="marker focus" style="left:35%;top:44%" aria-label="선택 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+
+              <article class="marker-card" id="markerCard">
+                <h4>사용자 ID : AMA-0321 <span class="live" style="background:#efeaff;color:#5b31e6">위험 주의</span></h4>
+                <dl>
+                  <dt>위치</dt><dd>제주 서귀포시 표선면</dd>
+                  <dt>활동</dt><dd>어업 활동 중</dd>
+                  <dt>속도</dt><dd>1.2 km/h</dd>
+                  <dt>업데이트</dt><dd>1분 전</dd>
+                </dl>
+                <button type="button">상세 정보 보기</button>
+              </article>
+
+              <div class="legend" aria-label="위험도 범례">
+                <span><i style="background:var(--safe)"></i>안전</span>
+                <span><i style="background:var(--caution)"></i>주의</span>
+                <span><i style="background:var(--warning)"></i>경고</span>
+                <span><i style="background:var(--danger)"></i>위험</span>
+                <span><i style="background:var(--offline)"></i>통신 없음</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">주요 현황 요약</div></div>
+            <div class="metrics">
+              <div class="metric"><div class="metric-label">모니터링 사용자</div><div class="metric-value">128<span style="font-size:14px">명</span></div><div class="metric-sub">▲ 12명 전일 대비</div></div>
+              <div class="metric"><div class="metric-label">활동 중</div><div class="metric-value" style="color:var(--safe)">98<span style="font-size:14px">명</span></div><div class="metric-sub">▲ 8명 전일 대비</div></div>
+              <div class="metric"><div class="metric-label">위험 감지</div><div class="metric-value" style="color:var(--danger)">7<span style="font-size:14px">건</span></div><div class="metric-sub">▲ 3건 전일 대비</div></div>
+              <div class="metric"><div class="metric-label">알림 발송</div><div class="metric-value" style="color:#3869da">23<span style="font-size:14px">건</span></div><div class="metric-sub">▲ 5건 전일 대비</div></div>
+              <div class="metric"><div class="metric-label">AI 예측 정확도</div><div class="metric-value" style="color:var(--brand)">91.2<span style="font-size:14px">%</span></div><div class="metric-sub">▲ 2.4% 전월 대비</div></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="stack right-stack">
+          <section class="panel risk-card">
+            <div class="panel-title" style="margin-bottom:18px">AI 위험 예측</div>
+            <div class="risk-top">
+              <div class="gauge"><strong>64%</strong></div>
+              <div class="risk-copy">
+                <small>위험 가능성</small>
+                <h3>주의 단계</h3>
+                <p>기상 악화 및 파도 높음 주의<br>업데이트 10:30 AM</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">실시간 알림</div><button class="link-btn">더보기 ›</button></div>
+            <div class="alerts">
+              <div class="alert-item"><div class="alert-icon red"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg></div><div class="alert-body"><strong>기상 특보 발효</strong><span>제주 남부 연안 풍랑주의보</span></div><div class="alert-time">10:25</div></div>
+              <div class="alert-item"><div class="alert-icon orange"><svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg></div><div class="alert-body"><strong>위험구역 접근 감지</strong><span>사용자 AMA-0321</span></div><div class="alert-time">10:18</div></div>
+              <div class="alert-item"><div class="alert-icon blue"><svg class="icon" aria-hidden="true"><use href="#icon-info"/></svg></div><div class="alert-body"><strong>장시간 활동 없음</strong><span>사용자 AMA-0178 · 30분 이상</span></div><div class="alert-time">10:10</div></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">데이터 연계 기관</div><button class="link-btn">더보기 ›</button></div>
+            <div class="org-icons">
+              <div class="org-icon">
+                <div class="bubble ministry" aria-label="해양수산부 아이콘">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="21" fill="#ffffff"/>
+                    <path d="M13 27c2-9 9-15 18-14-5 2-8 5-9 10-1 4-4 6-9 4Z" fill="#e64e55"/>
+                    <path d="M35 21c-2 9-9 15-18 14 5-2 8-5 9-10 1-4 4-6 9-4Z" fill="#2859a6"/>
+                    <circle cx="24" cy="24" r="3" fill="#ffffff"/>
+                  </svg>
+                </div>해양수산부
+              </div>
+              <div class="org-icon">
+                <div class="bubble coastguard" aria-label="해양경찰청 아이콘">
+                  <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M24 5 39 11v11c0 10-6 17-15 21-9-4-15-11-15-21V11L24 5Z" fill="#153f73"/>
+                    <path d="M24 13v18M17 20h14M17.5 30c2 3 4.2 4.5 6.5 4.5s4.5-1.5 6.5-4.5" fill="none" stroke="#f4c34c" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="24" cy="12" r="2" fill="#ffffff"/>
+                  </svg>
+                </div>해양경찰청
+              </div>
+              <div class="org-icon"><div class="bubble local"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-building"/></svg></div>지자체</div>
+              <div class="org-icon"><div class="bubble fishery"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-users"/></svg></div>어촌계</div>
+              <div class="org-icon"><div class="bubble family"><svg class="icon icon-lg" aria-hidden="true"><use href="#icon-family"/></svg></div>가족·보호자</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+
+    </section>
+
+    <!-- AI risk view -->
+    <section class="view" id="riskView">
+      <div class="risk-grid">
+        <section class="panel alert-list-panel">
+          <div class="panel-head"><div class="panel-title">실시간 알림 <span class="badge" style="position:static;border:0">5</span></div><button class="link-btn">전체보기 ›</button></div>
+          <article class="risk-alert red"><div class="row"><strong class="risk-alert-title"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg>위험구역 접근 경고</strong><time>10:25</time></div><p>사용자 : AMA-0321 (해녀)<br>위치 : 제주 서귀포시 표선면 해안가<br>위험도 : 높음</p></article>
+          <article class="risk-alert orange"><div class="row"><strong class="risk-alert-title"><svg class="icon" aria-hidden="true"><use href="#icon-bell"/></svg>기상 악화 경고</strong><time>10:18</time></div><p>지역 : 제주 남부 연안<br>내용 : 풍랑주의보, 파도 높음<br>위험도 : 중간</p></article>
+          <article class="risk-alert red"><div class="row"><strong class="risk-alert-title"><svg class="icon" aria-hidden="true"><use href="#icon-clock-user"/></svg>장시간 활동 없음</strong><time>10:10</time></div><p>사용자 : AMA-0178 (어업인)<br>마지막 활동 : 30분 전<br>위험도 : 높음</p></article>
+          <article class="risk-alert blue"><div class="row"><strong class="risk-alert-title"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>안전지역 이동 완료</strong><time>09:58</time></div><p>사용자 : AMA-0456 (어업인)<br>위치 : 제주 제주시 구좌읍<br>상태 : 안전</p></article>
+          <article class="risk-alert blue"><div class="row"><strong class="risk-alert-title"><svg class="icon" aria-hidden="true"><use href="#icon-sync"/></svg>AI 위험 예측 업데이트</strong><time>09:45</time></div><p>내용 : 오후 시간대 위험도 상승 예상<br>대상 지역 : 제주 동부 연안</p></article>
+        </section>
+
+        <section class="panel map-card">
+          <div class="panel-head"><div class="panel-title">실시간 해양 위험 지도 <span class="live">● Live</span></div></div>
+          <div class="filter-row">
+            <div class="segmented">
+              <button class="active">전체</button><button>이용자</button><button>어선</button><button>해녀</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="select-lite"><option>전체 지역</option><option>제주시</option><option>서귀포시</option></select>
+              <select class="select-lite"><option>전체 위험도</option><option>안전</option><option>주의</option><option>위험</option></select>
+            </div>
+          </div>
+          <div class="map-wrap risk-map">
+            <svg class="jeju" viewBox="0 0 900 520" aria-label="제주도 위험 지도">
+              <path d="M82 251C120 160 213 93 324 72C445 49 591 69 708 125C790 164 844 229 823 291C803 351 724 401 624 431C510 465 362 475 239 438C133 406 47 339 82 251Z"/>
+              <path class="road" d="M130 255C220 190 309 155 423 147C557 137 675 174 783 245"/>
+              <path class="road" d="M175 360C286 317 374 306 470 318C574 330 670 360 747 377"/>
+              <path class="ridge" d="M345 267C394 215 482 198 542 251C588 292 552 351 474 360C392 369 322 326 345 267Z"/>
+            </svg>
+            <svg class="coastline" viewBox="0 0 900 520" preserveAspectRatio="none">
+              <path class="coast-safe" d="M96 238C123 167 218 103 325 82"/>
+              <path class="coast-caution" d="M325 82C453 59 598 82 704 131"/>
+              <path class="coast-danger" d="M704 131C796 172 836 225 817 294C800 344 754 377 704 403"/>
+              <path class="coast-danger" d="M704 403C616 447 499 462 392 457"/>
+              <path class="coast-safe" d="M392 457C258 452 130 405 92 315"/>
+            </svg>
+
+            <button class="marker safe" style="left:28%;top:27%" aria-label="안전 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+            <button class="marker caution" style="left:67%;top:29%" aria-label="주의 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+            <button class="marker safe" style="left:74%;top:45%" aria-label="안전 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+            <button class="marker danger" style="left:79%;top:59%" aria-label="위험 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg></button>
+            <button class="marker danger" style="left:68%;top:76%" aria-label="위험 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-risk"/></svg></button>
+            <button class="marker caution" style="left:31%;top:76%" aria-label="주의 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+            <button class="marker safe" style="left:22%;top:57%" aria-label="안전 사용자"><svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg></button>
+
+            <div class="buoy" style="left:13%;top:18%"><svg class="icon" aria-hidden="true"><use href="#icon-anchor"/></svg></div>
+            <div class="buoy" style="right:10%;top:26%"><svg class="icon" aria-hidden="true"><use href="#icon-anchor"/></svg></div>
+            <div class="buoy" style="left:12%;bottom:10%"><svg class="icon" aria-hidden="true"><use href="#icon-anchor"/></svg></div>
+
+            <div class="legend" style="left:auto;right:16px;transform:none;top:16px;bottom:auto;border-radius:14px;display:grid;gap:8px">
+              <strong style="font-size:11px;color:#333">위험도 범례</strong>
+              <span><i style="background:var(--safe)"></i>안전</span>
+              <span><i style="background:#f3c622"></i>주의</span>
+              <span><i style="background:var(--warning)"></i>경고</span>
+              <span><i style="background:var(--danger)"></i>위험</span>
+              <span><i style="background:var(--offline)"></i>통신 없음</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="stack">
+          <section class="panel risk-card">
+            <div class="panel-head" style="padding:0 0 14px;border:0"><div class="panel-title">AI 위험 예측 요약</div><button class="link-btn">더보기 ›</button></div>
+            <div class="risk-top">
+              <div class="risk-copy"><small>현재 위험도</small><h3 style="color:var(--danger)">높음 ↑</h3><p>오후 시간대 위험도 상승 예상<br>업데이트 10:30 AM</p></div>
+              <div class="gauge" style="background:conic-gradient(var(--danger) 0 78%, #fdeaea 78% 100%);width:92px;height:92px;flex-basis:92px"><strong style="color:var(--danger);font-size:20px">78%</strong></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">주요 해양 환경 정보</div><button class="link-btn">더보기 ›</button></div>
+            <div class="marine-list">
+              <div class="marine-row"><span>기상</span><b style="color:var(--danger)">풍랑주의보</b></div>
+              <div class="marine-row"><span>파고</span><b>2.5 m</b></div>
+              <div class="marine-row"><span>수온</span><b>18.3 ℃</b></div>
+              <div class="marine-row"><span>조류</span><b>1.2 knot</b></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><div class="panel-title">연결 상태 및 통신</div><button class="link-btn">더보기 ›</button></div>
+            <div class="status-list">
+              <div class="status-row"><span>전체 연결 장치</span><b>128대</b></div>
+              <div class="status-row"><span>온라인 장치</span><b style="color:var(--safe)">116대 (90.6%)</b></div>
+              <div class="status-row"><span>통신 없음</span><b>12대 (9.4%)</b></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const navButtons = document.querySelectorAll('.nav button');
+  const dashboardView = document.getElementById('dashboardView');
+  const riskView = document.getElementById('riskView');
+  const heading = document.getElementById('pageHeading');
+  const subheading = document.getElementById('pageSubheading');
+
+  function setView(view) {
+    dashboardView.classList.toggle('active', view === 'dashboard');
+    riskView.classList.toggle('active', view === 'risk');
+    navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.view === view && (view === 'risk' ? btn.textContent.includes('AI') : btn.textContent.includes('실시간 관제'))));
+    heading.textContent = view === 'risk' ? 'AI 위험 예측 통합 대시보드' : '통합 관제 대시보드';
+    subheading.textContent = view === 'risk' ? '해녀 위치·기상·해양환경 기반 위험도 분석' : '실시간 해양 안전 모니터링 시스템';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  navButtons.forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+  document.querySelectorAll('[data-go-risk]').forEach(btn => btn.addEventListener('click', () => setView('risk')));
+
+  document.querySelectorAll('.segmented button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  const markers = document.querySelectorAll('#dashboardView .marker');
+  markers.forEach((marker, idx) => {
+    marker.addEventListener('click', () => {
+      const names = ['AMA-0112','AMA-0244','AMA-0181','AMA-0302','AMA-0414','AMA-0321'];
+      const levels = ['안전','안전','주의','주의','위험','위험 주의'];
+      const card = document.getElementById('markerCard');
+      card.querySelector('h4').childNodes[0].nodeValue = `사용자 ID : ${names[idx]} `;
+      card.querySelector('.live').textContent = levels[idx];
+    });
+  });
+</script>
+</body>
+</html>
