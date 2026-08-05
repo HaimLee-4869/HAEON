@@ -1,4 +1,4 @@
-import type { MarineEnvironment, RiskAlert, RiskMarker } from "@/types/risk";
+import type { BuoyLocation, MarineEnvironment, RiskAlert, RiskCoastSegment, RiskMarker } from "@/types/risk";
 
 export const defaultEnvironment: MarineEnvironment = { weather: "풍랑주의보", waveHeight: "2.5 m", waterTemperature: "18.3 ℃", current: "1.2 knot", windSpeed: "8.4 m/s" };
 
@@ -11,13 +11,27 @@ export const riskAlerts: RiskAlert[] = [
 ];
 
 export const riskMarkers: RiskMarker[] = [
-  { id: "risk-north-user", target: "이용자", region: "제주 북부", level: "안전", status: "safe", position: { left: 28, top: 27 } },
-  { id: "risk-east-haenyeo", target: "해녀", region: "제주 동부", level: "주의", status: "caution", position: { left: 67, top: 29 } },
-  { id: "risk-ama-0456", target: "이용자", region: "제주 동부", level: "안전", status: "safe", position: { left: 74, top: 45 } },
-  { id: "risk-ama-0321", target: "해녀", region: "제주 남부", level: "위험", status: "danger", position: { left: 79, top: 59 }, warning: true },
-  { id: "risk-south-vessel", target: "어선", region: "제주 남부", level: "위험", status: "danger", position: { left: 68, top: 76 }, warning: true },
-  { id: "risk-ama-0178", target: "어선", region: "제주 서부", level: "경고", status: "warning", position: { left: 31, top: 76 }, warning: true },
-  { id: "risk-west-user", target: "이용자", region: "제주 서부", level: "안전", status: "safe", position: { left: 22, top: 57 } },
+  { id: "risk-north-user", target: "이용자", region: "제주 북부", level: "안전", status: "safe", position: { left: 28, top: 27 }, latitude: 33.555, longitude: 126.405 },
+  { id: "risk-east-haenyeo", target: "해녀", region: "제주 동부", level: "주의", status: "caution", position: { left: 67, top: 29 }, latitude: 33.505, longitude: 126.84 },
+  { id: "risk-ama-0456", target: "이용자", region: "제주 동부", level: "안전", status: "safe", position: { left: 74, top: 45 }, latitude: 33.39, longitude: 126.91 },
+  { id: "risk-ama-0321", target: "해녀", region: "제주 남부", level: "위험", status: "danger", position: { left: 79, top: 59 }, latitude: 33.235, longitude: 126.82, warning: true },
+  { id: "risk-south-vessel", target: "어선", region: "제주 남부", level: "위험", status: "danger", position: { left: 68, top: 76 }, latitude: 33.17, longitude: 126.61, warning: true },
+  { id: "risk-ama-0178", target: "어선", region: "제주 서부", level: "경고", status: "warning", position: { left: 31, top: 76 }, latitude: 33.22, longitude: 126.25, warning: true },
+  { id: "risk-west-user", target: "이용자", region: "제주 서부", level: "안전", status: "safe", position: { left: 22, top: 57 }, latitude: 33.34, longitude: 126.16 },
+];
+
+export const buoyLocations: BuoyLocation[] = [
+  { id: "buoy-northwest", latitude: 33.62, longitude: 126.19 },
+  { id: "buoy-east", latitude: 33.48, longitude: 127.0 },
+  { id: "buoy-southwest", latitude: 33.12, longitude: 126.21 },
+];
+
+export const riskCoastSegments: RiskCoastSegment[] = [
+  { level: "안전", path: [{ latitude: 33.55, longitude: 126.14 }, { latitude: 33.61, longitude: 126.38 }, { latitude: 33.6, longitude: 126.58 }] },
+  { level: "주의", path: [{ latitude: 33.6, longitude: 126.58 }, { latitude: 33.56, longitude: 126.82 }, { latitude: 33.46, longitude: 126.96 }] },
+  { level: "경고", path: [{ latitude: 33.46, longitude: 126.96 }, { latitude: 33.32, longitude: 127.0 }] },
+  { level: "위험", path: [{ latitude: 33.32, longitude: 127.0 }, { latitude: 33.15, longitude: 126.78 }, { latitude: 33.1, longitude: 126.5 }, { latitude: 33.16, longitude: 126.25 }] },
+  { level: "안전", path: [{ latitude: 33.16, longitude: 126.25 }, { latitude: 33.3, longitude: 126.08 }, { latitude: 33.48, longitude: 126.08 }] },
 ];
 
 export const targetFilters = ["전체", "이용자", "어선", "해녀"] as const;

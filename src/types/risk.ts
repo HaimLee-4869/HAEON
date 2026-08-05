@@ -14,8 +14,14 @@ export type RiskMarker = {
   level: RiskLevel;
   status: MonitoringStatus;
   position: MapPosition;
+  latitude: number;
+  longitude: number;
   warning?: boolean;
 };
+
+export type MapCoordinate = { latitude: number; longitude: number };
+export type RiskCoastSegment = { level: RiskLevel; path: MapCoordinate[] };
+export type BuoyLocation = MapCoordinate & { id: string };
 
 export type MarineEnvironment = {
   weather: string;
