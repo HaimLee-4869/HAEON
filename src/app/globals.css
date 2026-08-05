@@ -451,6 +451,14 @@ button {
 }
 
 .map-controls svg { width: 18px; height: 18px; }
+.map-controls button:disabled { cursor: not-allowed; opacity: .48; }
+
+.monitoring-map-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+  transition: transform .22s ease;
+}
 
 .map-marker {
   position: absolute;
@@ -469,8 +477,11 @@ button {
 .map-marker svg { width: 17px; height: 17px; stroke-width: 2.3; }
 .map-marker.safe { background: var(--safe); }
 .map-marker.caution { background: var(--caution); }
+.map-marker.warning { background: var(--warning); }
 .map-marker.danger { background: var(--danger); }
+.map-marker.offline { background: var(--offline); }
 .map-marker.focus { background: var(--brand); }
+.map-marker.selected { z-index: 8; outline: 3px solid rgba(91,49,230,.28); outline-offset: 4px; transform: scale(1.12); }
 
 .selected-user-card {
   position: absolute;
@@ -487,10 +498,16 @@ button {
 
 .selected-user-card h3 { margin: 0 0 10px; font-size: 14px; }
 .selected-user-card h3 span { padding: 4px 8px; color: var(--brand); background: var(--brand-soft); border-radius: 999px; font-size: 11px; }
+.selected-user-card.status-safe h3 span { color: var(--safe); background: #e9f8f0; }
+.selected-user-card.status-caution h3 span { color: #b67800; background: #fff7dd; }
+.selected-user-card.status-warning h3 span { color: var(--warning); background: #fff1e7; }
+.selected-user-card.status-danger h3 span { color: var(--danger); background: #fff0f0; }
+.selected-user-card.status-offline h3 span { color: #707687; background: #f0f1f4; }
 .selected-user-card dl { margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 6px 8px; font-size: 12px; }
 .selected-user-card dt { color: #9095a5; }
 .selected-user-card dd { margin: 0; color: #404657; font-weight: 650; }
 .selected-user-card > button { width: 100%; margin-top: 13px; padding: 10px 12px; color: #fff; background: linear-gradient(135deg, var(--brand), #7146f4); border: 0; border-radius: 10px; font-weight: 800; }
+.selected-user-card > button:disabled { cursor: not-allowed; opacity: .78; }
 
 .map-legend {
   position: absolute;
@@ -581,7 +598,7 @@ button {
 .risk-alert-list { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .risk-alert-items { min-height: 0; flex: 1; display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); }
 .alert-count { min-width: 19px; height: 19px; padding: 0 5px; display: grid; place-items: center; color: #fff; background: var(--brand); border-radius: 10px; font-size: 10px; }
-.risk-alert-item { min-height: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; border-top: 1px solid #f0f1f6; border-left: 3px solid transparent; overflow: hidden; }
+.risk-alert-item { width: 100%; min-height: 0; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; color: inherit; background: transparent; border: 0; border-top: 1px solid #f0f1f6; border-left: 3px solid transparent; overflow: hidden; text-align: left; }
 .risk-alert-item:first-child { border-top: 0; }
 .risk-alert-item.selected { background: #fff8f8; border-left-color: var(--danger); }
 .risk-alert-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -591,9 +608,9 @@ button {
 .risk-alert-item.red strong { color: var(--danger); }
 .risk-alert-item.orange strong { color: #d47a1b; }
 .risk-alert-item.blue strong { color: #3168ca; }
-.risk-alert-item p { margin: 6px 0 0 23px; color: #697083; font-size: 10px; line-height: 1.45; }
-.risk-alert-item p span, .risk-alert-item p b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.risk-alert-item p b { color: #555d70; font-weight: 700; }
+.risk-alert-description { margin: 6px 0 0 23px; color: #697083; font-size: 10px; line-height: 1.45; }
+.risk-alert-description span, .risk-alert-description b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.risk-alert-description b { color: #555d70; font-weight: 700; }
 
 .risk-map-panel { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .risk-filter-row { padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f0f1f6; }
@@ -612,7 +629,10 @@ button {
 .risk-user-marker svg { width: 15px; height: 15px; }
 .risk-user-marker.safe { background: var(--safe); }
 .risk-user-marker.caution { background: var(--caution); }
+.risk-user-marker.warning { background: var(--warning); }
 .risk-user-marker.danger { background: var(--danger); }
+.risk-user-marker.focused { z-index: 8; animation: marker-focus 1.25s ease-in-out infinite; outline: 4px solid rgba(229,66,66,.24); outline-offset: 5px; }
+@keyframes marker-focus { 50% { transform: scale(1.22); box-shadow: 0 0 0 13px rgba(229,66,66,.12), 0 9px 18px rgba(41,54,77,.25); } }
 .buoy-marker { position: absolute; z-index: 5; width: 50px; height: 50px; display: grid; place-items: center; color: #fff; background: rgba(49,112,203,.14); border: 1px solid rgba(49,112,203,.25); border-radius: 50%; }
 .buoy-marker::after { content: ""; position: absolute; z-index: -1; width: 26px; height: 26px; background: #3575cf; border-radius: 50%; }
 .buoy-marker svg { width: 15px; height: 15px; }
@@ -629,6 +649,7 @@ button {
 .risk-map-legend i.danger { background: var(--danger); }
 .risk-map-legend i.offline { background: var(--offline); }
 .map-update-time { position: absolute; right: 16px; bottom: 14px; z-index: 6; padding: 7px 10px; color: #667084; background: rgba(255,255,255,.9); border-radius: 9px; font-size: 10px; }
+.empty-map-result { position: absolute; left: 50%; top: 52%; z-index: 7; transform: translate(-50%, -50%); padding: 13px 18px; color: #656c7d; background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); font-size: 12px; font-weight: 700; }
 
 .risk-right-stack { height: 100%; display: grid; grid-template-rows: 1fr 1.15fr .9fr; gap: 18px; }
 .risk-right-stack > .panel { overflow: hidden; }
@@ -643,6 +664,16 @@ button {
 .danger-gauge { width: 92px; height: 92px; flex-basis: 92px; background: conic-gradient(var(--danger) 0 78%, #fdeaea 78% 100%); }
 .danger-gauge::after { width: 66px; height: 66px; }
 .danger-gauge strong { color: var(--danger); font-size: 20px; }
+.dynamic-risk-gauge { width: 92px; height: 92px; flex-basis: 92px; --risk-color: var(--danger); background: conic-gradient(var(--risk-color) 0 var(--risk-score), #fdeaea var(--risk-score) 100%); }
+.dynamic-risk-gauge::after { width: 66px; height: 66px; }
+.dynamic-risk-gauge strong { color: var(--risk-color); font-size: 20px; }
+.dynamic-risk-gauge.safe { --risk-color: var(--safe); }
+.dynamic-risk-gauge.caution { --risk-color: var(--caution); }
+.dynamic-risk-gauge.warning { --risk-color: var(--warning); }
+.risk-detail-copy.safe h3 { color: var(--safe); }
+.risk-detail-copy.caution h3 { color: #b67800; }
+.risk-detail-copy.warning h3 { color: var(--warning); }
+.compact-card-header button:disabled, .panel-header button:disabled { cursor: default; opacity: 1; }
 .risk-info-card { position: relative; display: flex; flex-direction: column; }
 .environment-list, .connection-list { min-height: 0; padding: 11px 16px 3px; display: grid; gap: 7px; }
 .environment-row, .device-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; }
@@ -677,7 +708,7 @@ button {
   .organization-bubble { width: 44px; height: 44px; margin-bottom: 6px; }
   .organization-bubble svg { width: 23px; height: 23px; }
   .risk-alert-item { padding: 8px 11px; }
-  .risk-alert-item p { margin-top: 4px; line-height: 1.3; }
+  .risk-alert-description { margin-top: 4px; line-height: 1.3; }
   .risk-filter-row { padding: 10px 12px; }
   .segmented-filter button, .select-filters select { padding: 7px 9px; }
   .risk-detail-summary { padding: 16px; }

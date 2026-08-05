@@ -1,0 +1,45 @@
+import type { MapPosition, MonitoringStatus } from "@/types/monitoring";
+
+export type RiskTarget = "이용자" | "어선" | "해녀";
+export type RiskRegion = "제주 북부" | "제주 동부" | "제주 남부" | "제주 서부";
+export type RiskLevel = "안전" | "주의" | "경고" | "위험";
+export type RiskSummaryLabel = "안전" | "주의" | "경고" | "높음";
+export type RiskTone = "red" | "orange" | "blue";
+export type RiskIconName = "alert" | "weather" | "idle" | "safe" | "update";
+
+export type RiskMarker = {
+  id: string;
+  target: RiskTarget;
+  region: RiskRegion;
+  level: RiskLevel;
+  status: MonitoringStatus;
+  position: MapPosition;
+  warning?: boolean;
+};
+
+export type MarineEnvironment = {
+  weather: string;
+  waveHeight: string;
+  waterTemperature: string;
+  current: string;
+  windSpeed: string;
+};
+
+export type RiskSummary = {
+  score: number;
+  label: RiskSummaryLabel;
+  description: string;
+};
+
+export type RiskAlert = {
+  id: string;
+  title: string;
+  time: string;
+  lines: string[];
+  levelText: string;
+  tone: RiskTone;
+  icon: RiskIconName;
+  markerId?: string;
+  summary: RiskSummary;
+  environment: MarineEnvironment;
+};
