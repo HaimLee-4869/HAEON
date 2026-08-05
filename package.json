@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src/lib/public-data"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.10.1",
     "lucide-react": "^1.28.0",
     "next": "16.3.0",
     "react": "19.2.4",
@@ -21,7 +24,9 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "picomatch": "^4.0.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   }
 }
