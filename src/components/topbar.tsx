@@ -6,7 +6,12 @@ import {
   UserRound,
 } from "lucide-react";
 
-export function Topbar() {
+type TopbarProps = {
+  title: string;
+  subtitle: string;
+};
+
+export function Topbar({ title, subtitle }: TopbarProps) {
   return (
     <header className="topbar">
       <div className="mobile-brand" aria-hidden="true">
@@ -14,8 +19,8 @@ export function Topbar() {
       </div>
 
       <div className="page-title">
-        <h1>통합 관제 대시보드</h1>
-        <p>실시간 해양 안전 모니터링 시스템</p>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
       </div>
 
       <div className="top-actions">

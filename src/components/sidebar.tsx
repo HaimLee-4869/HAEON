@@ -8,18 +8,24 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
+import type { DashboardView } from "@/components/app-shell";
 
 const navigation = [
-  { label: "실시간 관제", icon: LayoutDashboard, active: true },
+  { label: "실시간 관제", icon: LayoutDashboard, view: "monitoring" as const },
   { label: "위치 모니터링", icon: MapPin },
-  { label: "AI 위험 예측", icon: Radar },
+  { label: "AI 위험 예측", icon: Radar, view: "risk" as const },
   { label: "알림 관리", icon: Bell },
   { label: "데이터 분석", icon: ChartNoAxesCombined },
   { label: "운영 관리", icon: SlidersHorizontal },
   { label: "시스템 설정", icon: Settings },
 ];
 
-export function Sidebar() {
+type SidebarProps = {
+  activeView: DashboardView;
+  onViewChange: (view: DashboardView) => void;
+};
+
+export function Sidebar({ activeView, onViewChange }: SidebarProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -31,19 +37,23 @@ export function Sidebar() {
 
       <div className="nav-label">관제 메뉴</div>
       <nav className="navigation" aria-label="주요 메뉴">
-        {navigation.map(({ label, icon: Icon, active }) => (
+        {navigation.map(({ label, icon: Icon, view }) => {
+          const active = view === activeView;
+          return (
           <button
             className={active ? "active" : undefined}
             type="button"
             key={label}
             aria-current={active ? "page" : undefined}
+            onClick={view ? () => onViewChange(view) : undefined}
           >
             <span className="nav-icon" aria-hidden="true">
               <Icon />
             </span>
             <span>{label}</span>
           </button>
-        ))}
+          );
+        })}
       </nav>
 
       <section className="linked-organizations" aria-label="연계 기관">
