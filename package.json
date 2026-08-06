@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:risk": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/domain/risk/risk-engine.test.ts",
     "test:public-data": "vitest run src/lib/public-data",
-    "test": "npm run test:risk && npm run test:public-data"
+    "test:repositories": "vitest run src/lib/repositories",
+    "test": "npm run test:risk && npm run test:public-data && npm run test:repositories"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
