@@ -28,9 +28,9 @@ test.describe("authenticated operator flow", () => {
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await expect(page.locator(".data-state")).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator(".kakao-map-surface canvas").first()).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator(".kakao-map-root").first()).toBeVisible({ timeout: 20_000 });
 
-    await page.getByRole("link", { name: "AI 위험 예측" }).click();
+    await page.getByRole("link", { name: "실시간 위험 분석" }).click();
     await expect(page).toHaveURL(/\/risk$/);
     await page.getByRole("link", { name: "데이터 분석" }).click();
     await expect(page).toHaveURL(/\/analytics$/);
