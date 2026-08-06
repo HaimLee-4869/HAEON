@@ -28,3 +28,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 .tmp/
+/test-results/
+/playwright-report/
+/blob-report/

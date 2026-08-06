@@ -1,7 +1,7 @@
 import "server-only";
 
 import { PublicDataError, isPublicDataError } from "./errors";
-import type { PublicDataService, QueryValue } from "./types";
+import type { QueryValue } from "./types";
 
 export interface HttpClientOptions {
   timeoutMs: number;
@@ -17,7 +17,7 @@ export class PublicDataHttpClient {
     this.fetchImpl = options.fetchImpl ?? fetch;
   }
 
-  async get(url: string, query: Record<string, QueryValue>, service?: PublicDataService): Promise<string> {
+  async get(url: string, query: Record<string, QueryValue>): Promise<string> {
     const target = new URL(url);
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined) target.searchParams.set(key, String(value));
@@ -32,22 +32,6 @@ export class PublicDataHttpClient {
           cache: "no-store",
         });
         const body = await response.text();
-        if (process.env.NODE_ENV === "development") {
-          const safeTarget = new URL(target);
-          for (const key of [...safeTarget.searchParams.keys()]) {
-            if (key.toLowerCase() === "servicekey") safeTarget.searchParams.set(key, "[REDACTED]");
-          }
-          const credential = String(query.ServiceKey ?? query.serviceKey ?? "");
-          const encodedCredential = credential ? encodeURIComponent(credential) : "";
-          const safeBody = [credential, encodedCredential]
-            .filter((value) => value.length > 0)
-            .reduce((value, secret) => value.replaceAll(secret, "[REDACTED]"), body)
-            .slice(0, 500);
-          console.info("[public-data:upstream]", {
-            service: service ?? "unknown", status: response.status,
-            contentType: response.headers.get("content-type"), url: safeTarget.toString(), body: safeBody,
-          });
-        }
         if (!response.ok) {
           throw new PublicDataError(`공공데이터 HTTP 오류: ${response.status}`, "HTTP", {
             status: response.status,

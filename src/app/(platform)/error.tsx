@@ -1,15 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-
 export default function PlatformError({
-  error,
   reset,
 }: Readonly<{ error: Error & { digest?: string }; reset: () => void }>) {
-  useEffect(() => {
-    console.error("플랫폼 사용자 정보를 불러오지 못했습니다.", error);
-  }, [error]);
-
   return (
     <main className="login-page">
       <section className="login-card" role="alert">
