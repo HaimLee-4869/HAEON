@@ -600,6 +600,7 @@ button {
 .risk-gauge { position: relative; width: 108px; height: 108px; flex: 0 0 108px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--brand) 0 64%, #ece8ff 64% 100%); }
 .risk-gauge::after { content: ""; position: absolute; width: 76px; height: 76px; background: #fff; border-radius: 50%; }
 .risk-gauge strong { z-index: 1; color: var(--brand); font-size: 24px; }
+.dynamic-dashboard-gauge { background: conic-gradient(var(--brand) 0 var(--risk-score), #ece8ff var(--risk-score) 100%); }
 .risk-summary-copy small { color: var(--muted); }
 .risk-summary-copy h3 { margin: 6px 0 8px; color: #c85c20; font-size: 22px; }
 .risk-summary-copy p { margin: 0; color: #646b7d; font-size: 12px; line-height: 1.6; }
@@ -731,6 +732,13 @@ button {
 .device-row b.safe { color: var(--safe); }
 .device-row b.offline { color: var(--offline); }
 .card-update-time { margin-top: auto; padding: 2px 16px 10px; color: #9aa0af; text-align: right; font-size: 9px; }
+.data-state { flex: 0 0 auto; padding: 3px 7px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0; white-space: nowrap; }
+.data-state svg { width: 11px; height: 11px; }
+.data-state.fresh { color: var(--safe); background: #e9f8f0; }
+.data-state.loading { color: #3869da; background: #edf3ff; }
+.data-state.stale { color: #b67800; background: #fff7dd; }
+.data-state.error { color: var(--danger); background: #fff0f0; }
+.environment-row b { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
 
 @media (min-width: 1261px) and (max-height: 820px) {
   :root {

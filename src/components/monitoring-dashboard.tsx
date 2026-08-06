@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Bell,
   Building2,
@@ -10,6 +12,9 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { MonitoringMap } from "@/components/monitoring-map";
+import { PublicDataStatus } from "@/components/public-data-status";
+import { usePublicData } from "@/hooks/use-public-data";
+import { calculateRisk } from "@/domain/risk/risk-engine";
 
 type Metric = {
   label: string;
@@ -35,8 +40,7 @@ type Alert = {
   icon: LucideIcon;
 };
 
-const alerts: Alert[] = [
-  { title: "기상특보 발효", description: "제주 남부 연안 풍랑주의보", time: "10:25", tone: "red", icon: CircleAlert },
+const staticAlerts: Alert[] = [
   { title: "위험구역 접근 감지", description: "사용자 AMA-0321", time: "10:18", tone: "orange", icon: Bell },
   { title: "장시간 활동 없음", description: "사용자 AMA-0178 · 30분 이상", time: "10:10", tone: "blue", icon: Clock3 },
 ];
@@ -73,6 +77,14 @@ function AlertItem({ alert }: { alert: Alert }) {
 }
 
 export function MonitoringDashboard() {
+  const { marine, riskInput, status, issues } = usePublicData();
+  const risk = calculateRisk(riskInput);
+  const riskLabel = { safe: "안전", caution: "주의", warning: "경고", danger: "위험" }[risk.level];
+  const updateTime = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.updatedAt));
+  const alerts: Alert[] = [
+    { title: marine.weatherAlert === "none" ? "기상특보 현황" : "기상특보 발효", description: marine.weatherAlertTitle, time: updateTime, tone: marine.weatherAlert === "none" ? "blue" : "red", icon: CircleAlert },
+    ...staticAlerts,
+  ];
   return (
     <div className="dashboard-grid">
       <div className="dashboard-left-stack">
@@ -87,13 +99,13 @@ export function MonitoringDashboard() {
 
       <div className="dashboard-right-stack">
         <section className="panel risk-summary-card">
-          <h2>AI 위험 예측</h2>
+          <h2>AI 위험 예측 <PublicDataStatus status={status} issues={issues} /></h2>
           <div className="risk-summary-content">
-            <div className="risk-gauge"><strong>64%</strong></div>
+            <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${risk.score}%` } as React.CSSProperties}><strong>{risk.score}%</strong></div>
             <div className="risk-summary-copy">
               <small>위험 가능성</small>
-              <h3>주의 단계</h3>
-              <p>기상 악화 및 파도 높음 주의<br />업데이트 10:30 AM</p>
+              <h3>{riskLabel} 단계</h3>
+              <p>{risk.factors[0]?.description ?? marine.marineForecast}<br />업데이트 {updateTime}</p>
             </div>
           </div>
         </section>
@@ -101,7 +113,7 @@ export function MonitoringDashboard() {
         <section className="panel alerts-panel">
           <div className="panel-header"><h2>실시간 알림</h2><button type="button">더보기 ›</button></div>
           <div className="alerts-list">
-            {alerts.map((alert) => <AlertItem key={alert.title} alert={alert} />)}
+            {alerts.map((alert) => <AlertItem key={`${alert.title}-${alert.time}`} alert={alert} />)}
           </div>
         </section>
 
