@@ -15,6 +15,8 @@ import { MonitoringMap } from "@/components/monitoring-map";
 import { PublicDataStatus } from "@/components/public-data-status";
 import { usePublicData } from "@/hooks/use-public-data";
 import { calculateRisk } from "@/domain/risk/risk-engine";
+import { useMonitoringSnapshot } from "@/hooks/use-monitoring-snapshot";
+import { RepositoryState } from "@/components/repository-state";
 
 type Metric = {
   label: string;
@@ -24,7 +26,7 @@ type Metric = {
   tone?: "safe" | "danger" | "info" | "brand";
 };
 
-const metrics: Metric[] = [
+const defaultMetrics: Metric[] = [
   { label: "모니터링 사용자", value: "128", unit: "명", change: "▲ 12명 전일 대비" },
   { label: "활동 중", value: "98", unit: "명", change: "▲ 8명 전일 대비", tone: "safe" },
   { label: "위험 감지", value: "7", unit: "건", change: "▲ 3건 전일 대비", tone: "danger" },
@@ -77,18 +79,30 @@ function AlertItem({ alert }: { alert: Alert }) {
 }
 
 export function MonitoringDashboard() {
+  const snapshot = useMonitoringSnapshot();
   const { marine, riskInput, status, issues } = usePublicData();
   const risk = calculateRisk(riskInput);
   const riskLabel = { safe: "안전", caution: "주의", warning: "경고", danger: "위험" }[risk.level];
   const updateTime = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.updatedAt));
+  if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
+  const users = snapshot.data?.users ?? [];
+  const dbAlerts = snapshot.data?.alerts.filter((item) => item.status === "open") ?? [];
+  const metrics: Metric[] = [
+    { label: "모니터링 사용자", value: String(users.length), unit: "명", change: "RLS 조회 범위" },
+    { label: "활동 중", value: String(users.filter((user) => user.activity !== "idle" && user.status !== "offline").length), unit: "명", change: "최신 위치 기준", tone: "safe" },
+    { label: "위험 감지", value: String(users.filter((user) => user.status === "warning" || user.status === "danger").length), unit: "건", change: "최신 위험점수 기준", tone: "danger" },
+    { label: "열린 알림", value: String(dbAlerts.length), unit: "건", change: "미해결 알림", tone: "info" },
+    defaultMetrics[4],
+  ];
   const alerts: Alert[] = [
     { title: marine.weatherAlert === "none" ? "기상특보 현황" : "기상특보 발효", description: marine.weatherAlertTitle, time: updateTime, tone: marine.weatherAlert === "none" ? "blue" : "red", icon: CircleAlert },
-    ...staticAlerts,
+    ...dbAlerts.slice(0, 2).map((item) => ({ title: item.title, description: item.message, time: new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(item.occurredAt)), tone: item.severity === "danger" ? "red" as const : "orange" as const, icon: Bell })),
+    ...(dbAlerts.length === 0 ? staticAlerts : []),
   ];
   return (
     <div className="dashboard-grid">
       <div className="dashboard-left-stack">
-        <MonitoringMap />
+        <MonitoringMap users={users} />
         <section className="panel summary-panel">
           <div className="panel-header"><h2>주요 현황 요약</h2></div>
           <div className="metrics-grid">

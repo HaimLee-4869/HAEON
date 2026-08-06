@@ -1,2 +1,2 @@
-import { SecondaryPage } from "@/components/secondary-page";
-export default function MonitoringPage() { return <SecondaryPage page="monitoring" />; }
+import { RepositorySecondaryPage } from "@/components/repository-secondary-page";
+export default function MonitoringPage() { return <RepositorySecondaryPage page="monitoring" />; }

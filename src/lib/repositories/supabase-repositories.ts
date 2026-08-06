@@ -205,6 +205,12 @@ function toMonitoringUsers(data: RepositoryData): MonitoringUser[] {
       activity: location.activity_status,
       speed: location.speed_kmh === null ? "-" : `${location.speed_kmh.toFixed(1)} km/h`,
       updatedAt: formatTime(location.measured_at),
+      deviceId: device.device_code,
+      deviceStatus: device.status,
+      batteryLevel: device.battery_level,
+      lastCommunicatedAt: device.last_communicated_at,
+      riskScore: score?.score ?? null,
+      organizationName: data.organizations.find(({ id }) => id === person.organization_id)?.name,
     }];
   });
 }
@@ -236,7 +242,7 @@ function alertPresentation(severity: string): { tone: RiskTone; icon: RiskIconNa
 }
 
 function toRiskAlerts(data: RepositoryData): RiskAlert[] {
-  return data.alerts.map((alert) => {
+  return data.alerts.filter((alert) => alert.status === "open").map((alert) => {
     const location = data.locations.find(({ haenyeo_id }) => haenyeo_id === alert.haenyeo_id);
     const device = data.devices.find(({ id }) => id === alert.device_id);
     const session = data.sessions.find(({ haenyeo_id }) => haenyeo_id === alert.haenyeo_id);
@@ -275,7 +281,13 @@ function toRiskAlerts(data: RepositoryData): RiskAlert[] {
 export class SupabaseMonitoringRepository implements MonitoringRepository {
   constructor(private readonly gateway: RepositoryDataGateway) {}
   async getMonitoringSnapshot(): Promise<MonitoringSnapshot> {
-    return { users: toMonitoringUsers(await this.gateway.load()) };
+    const data = await this.gateway.load();
+    return {
+      users: toMonitoringUsers(data),
+      organizations: data.organizations.map(({ id, name, region, type }) => ({ id, name, region, type })),
+      devices: data.devices.map((device) => ({ id: device.id, code: device.device_code, type: device.device_type, status: device.status, batteryLevel: device.battery_level, assignedUserId: device.assigned_haenyeo_id, lastCommunicatedAt: device.last_communicated_at })),
+      alerts: data.alerts.map((alert) => ({ id: alert.id, title: alert.title, message: alert.message, severity: alert.severity, status: alert.status, occurredAt: alert.occurred_at, userId: alert.haenyeo_id, deviceId: alert.device_id })),
+    };
   }
 }
 
