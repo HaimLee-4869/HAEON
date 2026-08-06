@@ -84,7 +84,6 @@ export function MarineEnvironmentCard({ marine, status, issues }: { marine: Mari
     <section className="panel risk-info-card">
       <div className="panel-header"><h2>주요 해양환경 정보</h2><PublicDataStatus status={status} issues={issues} /></div>
       <div className="environment-list">{fields.map(({ label, value: displayValue, icon: Icon, danger }) => <div className="environment-row" key={label}><span><Icon aria-hidden="true" />{label}</span><b className={danger ? "danger" : undefined} title={displayValue}>{displayValue}</b></div>)}</div>
-      <time className="card-update-time">공공 관측 데이터 · 관측 {marine.observedAt ? new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.observedAt)) : "데이터 없음"} · 풍속 {marine.windSource === "short-term-forecast" ? "단기예보 대체" : marine.windSource === "ocean-observation" ? "해양관측" : "데이터 없음"}</time>
     </section>
   );
 }

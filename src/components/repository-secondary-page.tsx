@@ -22,6 +22,7 @@ export function RepositorySecondaryPage({ page }: { page: Page }) {
   const normalized = query.trim().toLocaleLowerCase("ko-KR");
   const filteredUsers = useMemo(() => users.filter((user) => `${user.name} ${user.id} ${user.deviceId ?? ""} ${user.organizationName ?? ""}`.toLocaleLowerCase("ko-KR").includes(normalized)), [normalized, users]);
   const filteredAlerts = useMemo(() => alerts.filter((alert) => `${alert.title} ${alert.message} ${alert.id}`.toLocaleLowerCase("ko-KR").includes(normalized)), [alerts, normalized]);
+  const unresolvedAlertCount = alerts.filter((alert) => alert.status !== "resolved").length;
   const advanceAlert = async (alert: AlertSummary) => {
     setUpdatingAlert(alert.id); const client = getBrowserClient(); const { data: auth } = await client.auth.getUser(); const now = new Date().toISOString();
     const update = alert.status === "open" ? { status: "acknowledged", acknowledged_at: now, assigned_profile_id: auth.user?.id ?? null }
@@ -35,7 +36,7 @@ export function RepositorySecondaryPage({ page }: { page: Page }) {
   if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
   return <div className={styles.page}>
     <section className={styles.panel}>
-      <div className={styles.panelTitle}><div><h2>{page === "monitoring" ? "해녀·장치·최신 위치" : page === "alerts" ? "위험 알림 목록" : "운영 대상 관리"}</h2><p>로그인 사용자의 조직 권한 범위</p></div><button type="button" className={styles.primaryButton} onClick={snapshot.refresh} disabled={snapshot.refreshing}><RefreshCw /> 새로고침</button></div>
+      <div className={styles.panelTitle}><div><h2>{page === "monitoring" ? "해녀·장치·최신 위치" : page === "alerts" ? "위험 알림 목록" : "운영 대상 관리"}</h2><p>{page === "alerts" ? `미해결 알림 ${unresolvedAlertCount}건 · 계정의 조직 권한 범위` : "로그인 사용자의 조직 권한 범위"}</p></div><button type="button" className={styles.primaryButton} onClick={snapshot.refresh} disabled={snapshot.refreshing}><RefreshCw /> 새로고침</button></div>
       <div className={styles.filters}><label className={styles.search}><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름·ID 검색" /></label></div>
       <div className={styles.tableWrap}>
         {page === "monitoring" && <table><thead><tr><th>해녀 / 장치</th><th>조직·활동지역</th><th>최신 위치</th><th>활동·속도</th><th>상태·통신</th></tr></thead><tbody>{filteredUsers.map((user) => <tr key={user.id}><td><b>{user.name}</b><small>{user.id} · {user.deviceId ?? "미배정"}</small></td><td>{user.organizationName ?? "-"}<small>{user.location}</small></td><td>{user.latitude.toFixed(5)}, {user.longitude.toFixed(5)}</td><td>{user.activity}<small>{user.speed}</small></td><td>{user.statusLabel}<small>{user.lastCommunicatedAt ? dateTime.format(new Date(user.lastCommunicatedAt)) : "통신 기록 없음"}</small></td></tr>)}</tbody></table>}

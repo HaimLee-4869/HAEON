@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, ChevronDown, RefreshCw, ShieldCheck, UserRound } from "lucide-react";
+import Link from "next/link";
 
 import type { AuthUser, UserRole } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/client";
 import { useRealtimeStatus } from "@/components/realtime-provider";
+import { useMonitoringSnapshot } from "@/hooks/use-monitoring-snapshot";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "통합 관제 대시보드", subtitle: "실시간 해녀 안전 모니터링 시스템" },
@@ -27,6 +29,7 @@ const roleLabels: Record<UserRole, string> = {
 
 export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
   const realtime = useRealtimeStatus();
+  const monitoring = useMonitoringSnapshot();
   const pathname = usePathname();
   const router = useRouter();
   const meta = pageMeta[pathname] ?? pageMeta["/dashboard"];
@@ -43,6 +46,8 @@ export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
   const roleText = user.roles.length > 0
     ? user.roles.map((role) => roleLabels[role]).join(" · ")
     : "역할 미지정";
+  const unresolvedAlerts = monitoring.data?.alerts.filter((alert) => alert.status !== "resolved").length ?? 0;
+  const alertBadge = unresolvedAlerts > 99 ? "99+" : String(unresolvedAlerts);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -58,7 +63,7 @@ export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
       <div className="page-title"><h1>{meta.title}</h1><p>{meta.subtitle}</p></div>
       <div className="top-actions">
         <div className={`connection-status ${realtime.state}`} title={lastReceivedLabel} role="status"><RefreshCw className={realtime.state === "connecting" || realtime.state === "reconnecting" ? "spin" : undefined} aria-hidden="true" /><i className="status-dot" aria-hidden="true" /><span>{connectionLabel}</span></div>
-        <button className="notification-button" type="button" aria-label="미확인 알림 3건"><Bell aria-hidden="true" /><span className="notification-badge">3</span></button>
+        <Link className="notification-button" href="/alerts" aria-label={`알림 관리, 미해결 알림 ${unresolvedAlerts}건`} title="알림 관리"><Bell aria-hidden="true" />{unresolvedAlerts > 0 && <span className="notification-badge">{alertBadge}</span>}</Link>
         <div className="profile-menu">
           <button className="profile-button" type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((open) => !open)}>
             <span className="avatar" aria-hidden="true"><UserRound /></span>

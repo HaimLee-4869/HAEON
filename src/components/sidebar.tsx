@@ -28,10 +28,10 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="brand">
+      <Link className="brand" href="/dashboard" aria-label="HAEON SAFE 통합 관제 대시보드로 이동">
         <span className="brand-mark" aria-hidden="true"><ShieldCheck /></span>
         <span>HAEON SAFE</span>
-      </div>
+      </Link>
 
       <div className="nav-label">관리자 메뉴</div>
       <nav className="navigation" aria-label="주요 메뉴">

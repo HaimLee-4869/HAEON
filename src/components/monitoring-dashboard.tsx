@@ -91,18 +91,8 @@ export function MonitoringDashboard() {
   ];
   return (
     <div className="dashboard-grid">
-      <div className="dashboard-left-stack">
-        <MonitoringMap users={users} />
-        <section className="panel summary-panel">
-          <div className="panel-header"><h2>주요 현황 요약</h2></div>
-          <div className="metrics-grid">
-            {metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
-          </div>
-        </section>
-      </div>
-
-      <div className="dashboard-right-stack">
-        <section className="panel risk-summary-card">
+      <MonitoringMap users={users} />
+      <section className="panel risk-summary-card">
           <h2>실시간 위험 분석 <PublicDataStatus status={status} issues={issues} /></h2>
           <div className="risk-summary-content">
             <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${displayedRiskScore}%` } as React.CSSProperties}><strong>{displayedRiskScore}점</strong></div>
@@ -112,16 +102,23 @@ export function MonitoringDashboard() {
               <p>{risk.factors[0]?.description ?? marine.marineForecast}<br />업데이트 {updateTime}</p>
             </div>
           </div>
-        </section>
+      </section>
 
-        <section className="panel alerts-panel">
+      <section className="panel alerts-panel">
           <div className="panel-header"><h2>실시간 알림</h2><button type="button">더보기 ›</button></div>
           <div className="alerts-list">
             {alerts.map((alert) => <AlertItem key={`${alert.title}-${alert.time}`} alert={alert} />)}
           </div>
-        </section>
+      </section>
 
-        <section className="panel organizations-panel">
+      <section className="panel summary-panel">
+        <div className="panel-header"><h2>주요 현황 요약</h2></div>
+        <div className="metrics-grid">
+          {metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
+        </div>
+      </section>
+
+      <section className="panel organizations-panel">
           <div className="panel-header"><h2>데이터 연계 기관</h2><button type="button">더보기 ›</button></div>
           <div className="organization-icons">
             {organizations.map(({ label, icon: Icon, tone }) => (
@@ -131,8 +128,7 @@ export function MonitoringDashboard() {
               </div>
             ))}
           </div>
-        </section>
-      </div>
+      </section>
     </div>
   );
 }
