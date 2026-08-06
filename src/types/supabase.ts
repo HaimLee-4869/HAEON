@@ -85,36 +85,48 @@ export type Database = {
           activity_status: string
           created_at: string
           device_id: string
+          emergency_button: boolean
           haenyeo_id: string
           id: string
           latitude: number
           location: unknown
           longitude: number
           measured_at: string
+          raw_payload: Json | null
+          sequence_number: number | null
+          signal_strength: number | null
           speed_kmh: number | null
         }
         Insert: {
           activity_status: string
           created_at?: string
           device_id: string
+          emergency_button?: boolean
           haenyeo_id: string
           id?: string
           latitude: number
           location: unknown
           longitude: number
           measured_at: string
+          raw_payload?: Json | null
+          sequence_number?: number | null
+          signal_strength?: number | null
           speed_kmh?: number | null
         }
         Update: {
           activity_status?: string
           created_at?: string
           device_id?: string
+          emergency_button?: boolean
           haenyeo_id?: string
           id?: string
           latitude?: number
           location?: unknown
           longitude?: number
           measured_at?: string
+          raw_payload?: Json | null
+          sequence_number?: number | null
+          signal_strength?: number | null
           speed_kmh?: number | null
         }
         Relationships: [
@@ -434,7 +446,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ingest_telemetry: {
+        Args: {
+          p_activity_status: string
+          p_alerts: Json
+          p_battery_level: number | null
+          p_device_code: string
+          p_emergency_button: boolean
+          p_latitude: number
+          p_longitude: number
+          p_measured_at: string
+          p_raw_payload: Json
+          p_risk_factors: Json
+          p_risk_level: string
+          p_risk_score: number
+          p_sequence_number: number
+          p_signal_strength: number | null
+          p_speed_kmh: number | null
+          p_user_code: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

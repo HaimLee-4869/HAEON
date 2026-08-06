@@ -88,12 +88,11 @@ describe("TelemetryIngestionService", () => {
     expect(result).toMatchObject({
       status: "accepted",
       risk: { score: 30, level: "caution" },
-      alertsCreated: 2,
+      alertsCreated: 1,
     });
     expect(duplicate.status).toBe("duplicate");
     expect(db.getAccepted()[0]?.alerts.map(({ type }) => type)).toEqual([
       "emergency_button",
-      "telemetry_risk",
     ]);
   });
 });

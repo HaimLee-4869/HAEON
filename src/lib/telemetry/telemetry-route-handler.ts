@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import type { TelemetryIngestionService } from "./telemetry-ingestion-service";
+import { TelemetryStorageError } from "./telemetry-storage-error";
 
 function tokenMatches(received: string | null, expected: string): boolean {
   if (!received?.startsWith("Bearer ")) return false;
@@ -31,7 +32,18 @@ export function createTelemetryPostHandler(
       return Response.json({ error: "Request body must be valid JSON" }, { status: 400 });
     }
 
-    const result = await service.ingest(payload);
+    let result;
+    try {
+      result = await service.ingest(payload);
+    } catch (error) {
+      if (!(error instanceof TelemetryStorageError)) throw error;
+      const status = error.code === "UNKNOWN_DEVICE"
+        ? 404
+        : error.code === "STORAGE_UNAVAILABLE"
+          ? 503
+          : 409;
+      return Response.json({ error: error.code }, { status });
+    }
     const status = result.status === "accepted"
       ? 202
       : result.status === "duplicate"

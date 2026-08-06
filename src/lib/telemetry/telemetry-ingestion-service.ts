@@ -39,10 +39,10 @@ function prepareAlerts(
       occurredAt: telemetry.measuredAt,
     });
   }
-  if (risk.score > 0) {
+  if (risk.level === "warning" || risk.level === "danger") {
     alerts.push({
       type: "telemetry_risk",
-      severity: risk.level === "safe" ? "caution" : risk.level,
+      severity: risk.level,
       title: "Telemetry risk detected",
       message: `${risk.factors.length} risk factor(s) produced score ${risk.score}.`,
       occurredAt: telemetry.measuredAt,

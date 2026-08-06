@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { MockTelemetryDbAdapter } from "@/lib/telemetry/mock-telemetry-db-adapter";
 import { TelemetryIngestionService } from "@/lib/telemetry/telemetry-ingestion-service";
 import { createTelemetryPostHandler } from "@/lib/telemetry/telemetry-route-handler";
+import { TelemetryStorageError } from "@/lib/telemetry/telemetry-storage-error";
 
 const TOKEN = "integration-test-token";
 
@@ -43,6 +44,20 @@ describe("POST /api/telemetry", () => {
 
     expect((await handler(malformed)).status).toBe(400);
     expect((await handler(request({ deviceCode: "TW-1" }))).status).toBe(422);
+  });
+
+  it.each([
+    ["UNKNOWN_DEVICE", 404],
+    ["UNASSIGNED_DEVICE", 409],
+    ["USER_MISMATCH", 409],
+    ["STORAGE_UNAVAILABLE", 503],
+  ] as const)("converts storage error %s without exposing its message", async (code, status) => {
+    const service = new TelemetryIngestionService({
+      persist: async () => { throw new TelemetryStorageError(code, "sensitive detail"); },
+    });
+    const response = await createTelemetryPostHandler(service, () => TOKEN)(request(normalMovement[0]));
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: code });
   });
 
   it("replays the simulator fixture through the Route Handler", async () => {

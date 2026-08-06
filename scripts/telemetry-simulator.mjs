@@ -31,6 +31,8 @@ const startSequence = args.startSequence ?? fixture[0].sequenceNumber;
 for (const [index, sample] of fixture.entries()) {
   const payload = {
     ...sample,
+    ...(args.deviceCode ? { deviceCode: args.deviceCode } : {}),
+    ...(args.userCode ? { userCode: args.userCode } : {}),
     measuredAt: new Date(startTime + Date.parse(sample.measuredAt) - fixtureStartTime).toISOString(),
     sequenceNumber: startSequence + (sample.sequenceNumber - fixture[0].sequenceNumber),
   };
@@ -56,7 +58,7 @@ for (const [index, sample] of fixture.entries()) {
 }
 
 function parseArgs(argv) {
-  const result = { scenario: "normal-movement", intervalMs: 1_000, endpoint: "", token: process.env.TELEMETRY_INGEST_TOKEN ?? "", startSequence: undefined, help: false };
+  const result = { scenario: "normal-movement", intervalMs: 1_000, endpoint: "", token: process.env.TELEMETRY_INGEST_TOKEN ?? "", startSequence: undefined, deviceCode: "", userCode: "", help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") result.help = true;
@@ -65,6 +67,8 @@ function parseArgs(argv) {
     else if (arg === "--endpoint") result.endpoint = requiredValue(argv, ++index, arg);
     else if (arg === "--token") result.token = requiredValue(argv, ++index, arg);
     else if (arg === "--start-sequence") result.startSequence = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
+    else if (arg === "--device-code") result.deviceCode = requiredValue(argv, ++index, arg);
+    else if (arg === "--user-code") result.userCode = requiredValue(argv, ++index, arg);
     else throw new Error(`Unknown argument: ${arg}`);
   }
   return result;
@@ -89,6 +93,8 @@ Options:
                           communication-loss | low-battery
   --interval-ms <number>  Delay between payloads (default: 1000, use 0 for immediate)
   --start-sequence <n>    Override the first sequence number
+  --device-code <code>    Override fixture deviceCode
+  --user-code <code>      Override fixture userCode
   --endpoint <url>        POST each payload; omitted means JSON Lines dry-run output
   --token <token>         Bearer token (default: TELEMETRY_INGEST_TOKEN)
   --help                  Show this help`);
