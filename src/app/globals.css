@@ -540,6 +540,10 @@ button {
 .selected-user-card dd { margin: 0; color: #404657; font-weight: 650; }
 .selected-user-card > button { width: 100%; margin-top: 13px; padding: 10px 12px; color: #fff; background: linear-gradient(135deg, var(--brand), #7146f4); border: 0; border-radius: 10px; font-weight: 800; }
 .selected-user-card > button:disabled { cursor: not-allowed; opacity: .78; }
+.prototype-badge { margin-left: 7px; padding: 4px 8px; color: #725900; background: #fff3bd; border: 1px solid #f2d76a; border-radius: 999px; font-size: 9px; font-weight: 800; vertical-align: middle; cursor: help; }
+.scenario-filter { padding: 9px 16px; display: flex; gap: 7px; overflow-x: auto; border-bottom: 1px solid #f0f1f6; background: #fcfcff; }
+.scenario-filter button { padding: 6px 10px; color: #6a7182; background: #fff; border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: 10px; white-space: nowrap; }
+.scenario-filter button.active { color: #fff; background: var(--brand); border-color: var(--brand); font-weight: 800; }
 
 .kakao-map-canvas::before { display: none; }
 .kakao-map-root, .kakao-map-surface { position: absolute; inset: 0; }

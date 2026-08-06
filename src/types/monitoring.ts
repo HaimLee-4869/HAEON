@@ -1,6 +1,6 @@
 export type MonitoringStatus = "safe" | "caution" | "warning" | "danger" | "offline";
 export type UserType = "해녀" | "어업인";
-export type MonitoringDataSource = "simulation_telemetry" | "seed" | "mock";
+export type MonitoringDataSource = "simulation_telemetry" | "seed" | "mock" | "field_device";
 
 export type MapPosition = {
   left: number;

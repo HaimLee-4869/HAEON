@@ -62,7 +62,7 @@ export function AnalyticsDashboard() {
     <div className={styles.period}>{([1, 7, 30] as const).map((value) => <button type="button" className={period === value ? styles.selected : undefined} onClick={() => setPeriod(value)} key={value}>{value === 1 ? "오늘" : `최근 ${value}일`}</button>)}</div>
     {error && <section className={styles.panel}><div className={styles.panelTitle}><div><h2>데이터를 조회할 수 없습니다</h2><p>RLS 조직 권한과 로그인 세션을 확인하세요. {error}</p></div></div></section>}
     {data && metrics && <><section className={styles.stats}>
-      {cards.map(({ label, value, icon: Icon }) => <article className={styles.statCard} key={label}><span className={styles.statIcon}><Icon /></span><div><p>{label}</p><strong>{value}</strong><small>Supabase 실데이터 · RLS 범위</small></div></article>)}
+      {cards.map(({ label, value, icon: Icon }) => <article className={styles.statCard} key={label}><span className={styles.statIcon}><Icon /></span><div><p>{label}</p><strong>{value}</strong><small>운영 데이터 · 계정 권한 범위</small></div></article>)}
     </section><section className={styles.panel}><div className={styles.panelTitle}><div><h2>사용자별 최근 작업 이력</h2><p>데이터가 없으면 빈 목록으로 표시됩니다.</p></div></div><div className={styles.tableWrap}><table><thead><tr><th>사용자</th><th>시작</th><th>종료</th><th>시간</th><th>상태</th><th>안전귀환</th></tr></thead><tbody>{data.sessions.slice(0, 30).map((row) => <tr key={row.id}><td><b>{name(row.haenyeo_id)}</b></td><td>{new Date(row.started_at).toLocaleString("ko-KR")}</td><td>{row.ended_at ? new Date(row.ended_at).toLocaleString("ko-KR") : "진행 중"}</td><td>{durationHours(row).toFixed(1)}시간</td><td>{row.status}</td><td>{row.returned_safely === null ? "데이터 없음" : row.returned_safely ? "예" : "아니오"}</td></tr>)}</tbody></table></div></section></>}
   </div>;
 }
