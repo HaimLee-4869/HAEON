@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getPublicDataConfig, PUBLIC_DATA_ENDPOINTS } from "../config";
+import { PublicDataError, isPublicDataError } from "../errors";
 import { PublicDataHttpClient } from "../http-client";
 import { createPublicDataParser } from "../parsers";
 import type { NormalizedPublicDataResponse, PublicDataRequestMap, PublicDataService, QueryValue } from "../types";
@@ -15,13 +16,27 @@ function createClient<S extends PublicDataService>(service: S): PublicDataClient
       const config = getPublicDataConfig();
       const http = new PublicDataHttpClient(config);
       const credential = service === "weather-alert" || service === "short-term-forecast" || service === "marine-forecast"
-        ? { serviceKey: config.serviceKey }
-        : { ServiceKey: config.serviceKey };
-      const text = await http.get(PUBLIC_DATA_ENDPOINTS[service], {
-        ...credential,
-        ...params,
-      } as Record<string, QueryValue>);
-      return createPublicDataParser(service).parse(text);
+        ? { ServiceKey: config.serviceKey }
+        : { serviceKey: config.serviceKey };
+      for (let attempt = 0; attempt <= config.retries; attempt += 1) {
+        const text = await http.get(PUBLIC_DATA_ENDPOINTS[service], {
+          ...credential,
+          ...params,
+        } as Record<string, QueryValue>, service);
+        try {
+          return createPublicDataParser(service).parse(text);
+        } catch (error: unknown) {
+          if (isPublicDataError(error) && error.code === "UPSTREAM_ERROR" && attempt < config.retries) {
+            await new Promise((resolve) => setTimeout(resolve, config.retryDelayMs * 2 ** attempt));
+            continue;
+          }
+          if (isPublicDataError(error) && error.options.status === undefined) {
+            throw new PublicDataError(error.message, error.code, { ...error.options, status: 200 });
+          }
+          throw error;
+        }
+      }
+      throw new PublicDataError("공공데이터 재시도 횟수를 초과했습니다.", "UPSTREAM_ERROR", { status: 200 });
     },
   };
 }
