@@ -1,12 +1,13 @@
 import { Sidebar } from "@/components/sidebar";
 import { Topbar } from "@/components/topbar";
+import type { AuthUser } from "@/lib/auth/user";
 
-export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
+export function AppShell({ children, user }: Readonly<{ children: React.ReactNode; user: AuthUser }>) {
   return (
     <div className="app-shell">
       <Sidebar />
       <main className="main-area">
-        <Topbar />
+        <Topbar user={user} />
         <div className="content-area">{children}</div>
       </main>
     </div>
