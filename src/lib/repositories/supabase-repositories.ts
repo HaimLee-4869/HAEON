@@ -230,6 +230,8 @@ function toRiskMarkers(data: RepositoryData): RiskMarker[] {
       position: position(location.latitude, location.longitude),
       latitude: location.latitude,
       longitude: location.longitude,
+      score: score.score,
+      calculatedAt: score.calculated_at,
       warning: markerStatus === "warning" || markerStatus === "danger" || undefined,
     }];
   });

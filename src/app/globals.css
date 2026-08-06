@@ -247,6 +247,15 @@ button {
   height: 16px;
 }
 
+.connection-status.polling,
+.connection-status.reconnecting,
+.connection-status.connecting { color: #a16207; background: #fffbeb; }
+.connection-status.polling .status-dot,
+.connection-status.reconnecting .status-dot,
+.connection-status.connecting .status-dot { background: #f59e0b; }
+.connection-status.failed { color: var(--danger); background: #fff1f2; }
+.connection-status.failed .status-dot { background: var(--danger); }
+
 .notification-button,
 .profile-button {
   height: 42px;
