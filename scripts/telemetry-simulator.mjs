@@ -38,7 +38,10 @@ for (const [index, sample] of fixture.entries()) {
   if (args.endpoint) {
     const response = await fetch(args.endpoint, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(args.token ? { authorization: `Bearer ${args.token}` } : {}),
+      },
       body: JSON.stringify(payload),
     });
     console.log(JSON.stringify({ sequenceNumber: payload.sequenceNumber, status: response.status }));
@@ -53,13 +56,14 @@ for (const [index, sample] of fixture.entries()) {
 }
 
 function parseArgs(argv) {
-  const result = { scenario: "normal-movement", intervalMs: 1_000, endpoint: "", startSequence: undefined, help: false };
+  const result = { scenario: "normal-movement", intervalMs: 1_000, endpoint: "", token: process.env.TELEMETRY_INGEST_TOKEN ?? "", startSequence: undefined, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") result.help = true;
     else if (arg === "--scenario") result.scenario = requiredValue(argv, ++index, arg);
     else if (arg === "--interval-ms") result.intervalMs = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
     else if (arg === "--endpoint") result.endpoint = requiredValue(argv, ++index, arg);
+    else if (arg === "--token") result.token = requiredValue(argv, ++index, arg);
     else if (arg === "--start-sequence") result.startSequence = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
     else throw new Error(`Unknown argument: ${arg}`);
   }
@@ -86,5 +90,6 @@ Options:
   --interval-ms <number>  Delay between payloads (default: 1000, use 0 for immediate)
   --start-sequence <n>    Override the first sequence number
   --endpoint <url>        POST each payload; omitted means JSON Lines dry-run output
+  --token <token>         Bearer token (default: TELEMETRY_INGEST_TOKEN)
   --help                  Show this help`);
 }
