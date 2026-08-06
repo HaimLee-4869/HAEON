@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Search } from "lucide-react";
 import { KakaoMap } from "@/components/kakao-map";
-import { monitoringUsers } from "@/data/monitoring-data";
 import { createMapIcon, type MapIconName } from "@/lib/kakao-overlay-dom";
 import type { KakaoCustomOverlayInstance, KakaoMapInstance, KakaoMapsApi } from "@/types/kakao-maps";
 import type { MonitoringUser } from "@/types/monitoring";
@@ -40,8 +39,8 @@ function createUserPopup(user: MonitoringUser) {
   return card;
 }
 
-export function MonitoringMap() {
-  const [selectedId, setSelectedId] = useState<string | null>("AMA-0321");
+export function MonitoringMap({ users }: { users: readonly MonitoringUser[] }) {
+  const [selectedId, setSelectedId] = useState<string | null>(users[0]?.id ?? null);
   const [mapContext, setMapContext] = useState<{ map: KakaoMapInstance; api: KakaoMapsApi } | null>(null);
   const [mapLevel, setMapLevel] = useState(9);
   const markers = useRef<Array<{ userId: string; content: HTMLButtonElement; overlay: KakaoCustomOverlayInstance; handleClick: () => void }>>([]);
@@ -54,7 +53,7 @@ export function MonitoringMap() {
 
   useEffect(() => {
     if (!mapContext) return;
-    const createdMarkers = monitoringUsers.map((user) => {
+    const createdMarkers = users.map((user) => {
       const content = document.createElement("button");
       content.type = "button";
       content.className = `kakao-user-marker ${user.status}`;
@@ -76,7 +75,7 @@ export function MonitoringMap() {
       });
       if (markers.current === createdMarkers) markers.current = [];
     };
-  }, [mapContext]);
+  }, [mapContext, users]);
 
   useEffect(() => {
     markers.current.forEach(({ userId, content, overlay }) => {
@@ -91,13 +90,13 @@ export function MonitoringMap() {
     popupOverlay.current?.setMap(null);
     popupOverlay.current = null;
     if (!mapContext || !selectedId) return;
-    const user = monitoringUsers.find((item) => item.id === selectedId);
+    const user = users.find((item) => item.id === selectedId);
     if (!user) return;
     const overlay = new mapContext.api.CustomOverlay({ position: new mapContext.api.LatLng(user.latitude, user.longitude), content: createUserPopup(user), xAnchor: .5, yAnchor: 1.18, zIndex: 10, clickable: true });
     overlay.setMap(mapContext.map);
     popupOverlay.current = overlay;
     return () => overlay.setMap(null);
-  }, [mapContext, selectedId]);
+  }, [mapContext, selectedId, users]);
 
   const changeLevel = (nextLevel: number) => {
     if (!mapContext) return;

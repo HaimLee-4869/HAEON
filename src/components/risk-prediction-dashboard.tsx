@@ -8,10 +8,12 @@ import { PublicDataStatus } from "@/components/public-data-status";
 import { usePublicData } from "@/hooks/use-public-data";
 import type { MarineDashboardData, PublicDataIssue, PublicDataLoadStatus } from "@/lib/public-data/dashboard-types";
 import type { LevelFilter, RegionFilter, TargetFilter } from "@/components/risk-map-panel";
-import { connectionRows, riskAlerts, riskUpdateTime } from "@/data/risk-data";
+import { riskUpdateTime } from "@/data/risk-data";
 import { calculateRisk } from "@/domain/risk/risk-engine";
 import type { RiskLevel as CalculatedRiskLevel, RiskResult } from "@/domain/risk/risk-types";
 import type { RiskAlert, RiskIconName, RiskSummary } from "@/types/risk";
+import { useRiskSnapshot } from "@/hooks/use-risk-snapshot";
+import { RepositoryState } from "@/components/repository-state";
 
 const alertIcons: Record<RiskIconName, LucideIcon> = { alert: CircleAlert, weather: CloudRainWind, idle: Bell, safe: UserRoundCheck, update: RefreshCw };
 const riskLevelLabels: Record<CalculatedRiskLevel, RiskSummary["label"]> = { safe: "안전", caution: "주의", warning: "경고", danger: "높음" };
@@ -36,11 +38,11 @@ export function RiskAlertItem({ alert, selected, onSelect }: { alert: RiskAlert;
   );
 }
 
-export function RiskAlertList({ selectedId, onSelect }: { selectedId: string; onSelect: (alert: RiskAlert) => void }) {
+export function RiskAlertList({ alerts, selectedId, onSelect }: { alerts: readonly RiskAlert[]; selectedId?: string; onSelect: (alert: RiskAlert) => void }) {
   return (
     <section className="panel risk-alert-list">
       <div className="panel-header"><h2>실시간 알림 <span className="alert-count">5</span></h2><button type="button" disabled>전체보기 ›</button></div>
-      <div className="risk-alert-items">{riskAlerts.map((alert) => <RiskAlertItem alert={alert} selected={alert.id === selectedId} onSelect={() => onSelect(alert)} key={alert.id} />)}</div>
+      <div className="risk-alert-items">{alerts.map((alert) => <RiskAlertItem alert={alert} selected={alert.id === selectedId} onSelect={() => onSelect(alert)} key={alert.id} />)}</div>
     </section>
   );
 }
@@ -83,30 +85,37 @@ export function MarineEnvironmentCard({ marine, status, issues }: { marine: Mari
   );
 }
 
-export function DeviceConnectionCard() {
+export function DeviceConnectionCard({ online, total, updatedAt }: { online: number; total: number; updatedAt: string }) {
+  const connectionRows = [{ label: "연결 장치", value: `${online}/${total}`, tone: online === total ? "safe" : "warning" }, { label: "연결률", value: total === 0 ? "-" : `${Math.round(online / total * 100)}%`, tone: online === total ? "safe" : "warning" }];
   return (
     <section className="panel risk-info-card">
       <div className="panel-header"><h2>연결 상태 및 통신</h2><button type="button" disabled>더보기 ›</button></div>
       <div className="connection-list">{connectionRows.map(({ label, value, tone }, index) => <div className="device-row" key={label}><span>{index === 0 ? <Gauge /> : <Radio />}{label}</span><b className={tone}>{value}</b></div>)}</div>
-      <time className="card-update-time">{riskUpdateTime}</time>
+      <time className="card-update-time">{updatedAt}</time>
     </section>
   );
 }
 
 export function RiskPredictionDashboard() {
-  const [selectedAlert, setSelectedAlert] = useState<RiskAlert>(riskAlerts[0]);
+  const snapshot = useRiskSnapshot();
+  const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
   const [targetFilter, setTargetFilter] = useState<TargetFilter>("전체");
   const [regionFilter, setRegionFilter] = useState<RegionFilter>("전체 지역");
   const [levelFilter, setLevelFilter] = useState<LevelFilter>("전체 위험도");
   const { marine, riskInput: publicRiskInput, status, issues } = usePublicData();
-  const combinedRiskInput = useMemo(() => ({ ...selectedAlert.riskInput, ...publicRiskInput }), [selectedAlert, publicRiskInput]);
+  const alerts = useMemo(() => snapshot.data?.alerts ?? [], [snapshot.data?.alerts]);
+  const selectedAlert = alerts.find((alert) => alert.id === selectedAlertId) ?? alerts[0] ?? null;
+  const combinedRiskInput = useMemo(() => ({ ...(selectedAlert?.riskInput ?? {}), ...publicRiskInput }), [selectedAlert, publicRiskInput]);
   const riskSummary = useMemo(() => toRiskSummary(calculateRisk(combinedRiskInput)), [combinedRiskInput]);
+
+  if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
+  const markers = snapshot.data?.markers ?? [];
 
   return (
     <div className="risk-dashboard-grid">
-      <RiskAlertList selectedId={selectedAlert.id} onSelect={setSelectedAlert} />
-      <RiskMapPanel targetFilter={targetFilter} regionFilter={regionFilter} levelFilter={levelFilter} selectedMarkerId={selectedAlert.markerId} onTargetChange={setTargetFilter} onRegionChange={setRegionFilter} onLevelChange={setLevelFilter} />
-      <div className="risk-right-stack"><RiskSummaryCard summary={riskSummary} /><MarineEnvironmentCard marine={marine} status={status} issues={issues} /><DeviceConnectionCard /></div>
+      <RiskAlertList alerts={alerts} selectedId={selectedAlert?.id} onSelect={(alert) => setSelectedAlertId(alert.id)} />
+      <RiskMapPanel markers={markers} updatedAtLabel={snapshot.data?.updatedAtLabel ?? riskUpdateTime} targetFilter={targetFilter} regionFilter={regionFilter} levelFilter={levelFilter} selectedMarkerId={selectedAlert?.markerId} onTargetChange={setTargetFilter} onRegionChange={setRegionFilter} onLevelChange={setLevelFilter} />
+      <div className="risk-right-stack"><RiskSummaryCard summary={riskSummary} /><MarineEnvironmentCard marine={marine} status={status} issues={issues} /><DeviceConnectionCard online={markers.filter((marker) => marker.status !== "offline").length} total={markers.length} updatedAt={snapshot.data?.updatedAtLabel ?? riskUpdateTime} /></div>
     </div>
   );
 }

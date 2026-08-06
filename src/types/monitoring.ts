@@ -19,4 +19,10 @@ export type MonitoringUser = {
   activity: string;
   speed: string;
   updatedAt: string;
+  deviceId?: string;
+  deviceStatus?: string;
+  batteryLevel?: number | null;
+  lastCommunicatedAt?: string | null;
+  riskScore?: number | null;
+  organizationName?: string;
 };

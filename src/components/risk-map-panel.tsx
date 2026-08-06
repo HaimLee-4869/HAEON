@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KakaoMap } from "@/components/kakao-map";
-import { buoyLocations, levelFilters, regionFilters, riskCoastSegments, riskMarkers, riskUpdateTime, targetFilters } from "@/data/risk-data";
+import { buoyLocations, levelFilters, regionFilters, riskCoastSegments, targetFilters } from "@/data/risk-data";
 import { createMapIcon, type MapIconName } from "@/lib/kakao-overlay-dom";
 import type { KakaoCustomOverlayInstance, KakaoDrawable, KakaoMapInstance, KakaoMapsApi } from "@/types/kakao-maps";
 import type { RiskLevel, RiskMarker, RiskRegion, RiskTarget } from "@/types/risk";
@@ -19,6 +19,8 @@ type RiskMapPanelProps = {
   onTargetChange: (value: TargetFilter) => void;
   onRegionChange: (value: RegionFilter) => void;
   onLevelChange: (value: LevelFilter) => void;
+  markers: readonly RiskMarker[];
+  updatedAtLabel: string;
 };
 
 function getRiskMarkerIcon(marker: RiskMarker): MapIconName {
@@ -29,14 +31,14 @@ function getRiskMarkerIcon(marker: RiskMarker): MapIconName {
 
 const coastColors: Record<RiskLevel, string> = { 안전: "#1ea66a", 주의: "#f3c622", 경고: "#f07d2f", 위험: "#e54242" };
 
-export function RiskMapPanel({ targetFilter, regionFilter, levelFilter, selectedMarkerId, onTargetChange, onRegionChange, onLevelChange }: RiskMapPanelProps) {
+export function RiskMapPanel({ targetFilter, regionFilter, levelFilter, selectedMarkerId, onTargetChange, onRegionChange, onLevelChange, markers, updatedAtLabel }: RiskMapPanelProps) {
   const [mapContext, setMapContext] = useState<{ map: KakaoMapInstance; api: KakaoMapsApi } | null>(null);
   const markerOverlays = useRef<Array<{ markerId: string; content: HTMLSpanElement; overlay: KakaoCustomOverlayInstance }>>([]);
-  const visibleMarkers = useMemo(() => riskMarkers.filter((marker) =>
+  const visibleMarkers = useMemo(() => markers.filter((marker) =>
     (targetFilter === "전체" || marker.target === targetFilter) &&
     (regionFilter === "전체 지역" || marker.region === regionFilter) &&
     (levelFilter === "전체 위험도" || marker.level === levelFilter),
-  ), [targetFilter, regionFilter, levelFilter]);
+  ), [markers, targetFilter, regionFilter, levelFilter]);
 
   const handleReady = useCallback((map: KakaoMapInstance, api: KakaoMapsApi) => setMapContext({ map, api }), []);
 
@@ -86,29 +88,29 @@ export function RiskMapPanel({ targetFilter, regionFilter, levelFilter, selected
 
   useEffect(() => {
     markerOverlays.current.forEach(({ markerId, content, overlay }) => {
-      const marker = riskMarkers.find((item) => item.id === markerId);
+      const marker = markers.find((item) => item.id === markerId);
       const selected = markerId === selectedMarkerId;
       content.classList.toggle("focused", selected);
       if (marker) content.setAttribute("aria-label", `${marker.target}, ${marker.region}, ${marker.level}${selected ? ", 선택된 알림 대상" : ""}`);
       overlay.setZIndex(selected ? 9 : 6);
     });
-  }, [selectedMarkerId, visibleMarkers]);
+  }, [markers, selectedMarkerId, visibleMarkers]);
 
   useEffect(() => {
     if (!mapContext || !selectedMarkerId) return;
-    const marker = riskMarkers.find((item) => item.id === selectedMarkerId);
+    const marker = markers.find((item) => item.id === selectedMarkerId);
     if (!marker || !visibleMarkers.some((item) => item.id === selectedMarkerId)) return;
     const position = new mapContext.api.LatLng(marker.latitude, marker.longitude);
     const focus = new mapContext.api.Circle({ center: position, radius: 5500, strokeWeight: 3, strokeColor: "#e54242", strokeOpacity: .7, fillColor: "#e54242", fillOpacity: .12 });
     focus.setMap(mapContext.map);
     return () => focus.setMap(null);
-  }, [mapContext, selectedMarkerId, visibleMarkers]);
+  }, [mapContext, markers, selectedMarkerId, visibleMarkers]);
 
   useEffect(() => {
     if (!mapContext || !selectedMarkerId) return;
-    const marker = riskMarkers.find((item) => item.id === selectedMarkerId);
+    const marker = markers.find((item) => item.id === selectedMarkerId);
     if (marker) mapContext.map.panTo(new mapContext.api.LatLng(marker.latitude, marker.longitude));
-  }, [mapContext, selectedMarkerId]);
+  }, [mapContext, markers, selectedMarkerId]);
 
   return (
     <section className="panel risk-map-panel">
@@ -124,7 +126,7 @@ export function RiskMapPanel({ targetFilter, regionFilter, levelFilter, selected
         <KakaoMap mode="risk" onReady={handleReady} />
         {visibleMarkers.length === 0 && <div className="empty-map-result" role="status">조건에 맞는 대상 없음</div>}
         <div className="risk-map-legend"><strong>위험도 범례</strong><span><i className="safe" />안전</span><span><i className="caution" />주의</span><span><i className="warning" />경고</span><span><i className="danger" />위험</span><span><i className="offline" />통신 없음</span></div>
-        <time className="map-update-time">{riskUpdateTime}</time>
+        <time className="map-update-time">{updatedAtLabel}</time>
       </div>
     </section>
   );
