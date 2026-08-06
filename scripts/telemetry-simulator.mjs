@@ -58,7 +58,16 @@ for (const [index, sample] of fixture.entries()) {
 }
 
 function parseArgs(argv) {
-  const result = { scenario: "normal-movement", intervalMs: 1_000, endpoint: "", token: process.env.TELEMETRY_INGEST_TOKEN ?? "", startSequence: undefined, deviceCode: "", userCode: "", help: false };
+  const result = {
+    scenario: "normal-movement",
+    intervalMs: 1_000,
+    endpoint: "",
+    token: process.env.TELEMETRY_INGEST_TOKEN ?? "",
+    startSequence: undefined,
+    deviceCode: process.env.TELEMETRY_TEST_DEVICE_CODE ?? "",
+    userCode: process.env.TELEMETRY_TEST_USER_CODE ?? "",
+    help: false,
+  };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") result.help = true;
@@ -66,7 +75,7 @@ function parseArgs(argv) {
     else if (arg === "--interval-ms") result.intervalMs = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
     else if (arg === "--endpoint") result.endpoint = requiredValue(argv, ++index, arg);
     else if (arg === "--token") result.token = requiredValue(argv, ++index, arg);
-    else if (arg === "--start-sequence") result.startSequence = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
+    else if (arg === "--sequence-start" || arg === "--start-sequence") result.startSequence = nonNegativeInteger(requiredValue(argv, ++index, arg), arg);
     else if (arg === "--device-code") result.deviceCode = requiredValue(argv, ++index, arg);
     else if (arg === "--user-code") result.userCode = requiredValue(argv, ++index, arg);
     else throw new Error(`Unknown argument: ${arg}`);
@@ -92,10 +101,14 @@ Options:
   --scenario <name>       normal-movement | long-stationary | danger-zone-entry |
                           communication-loss | low-battery
   --interval-ms <number>  Delay between payloads (default: 1000, use 0 for immediate)
-  --start-sequence <n>    Override the first sequence number
-  --device-code <code>    Override fixture deviceCode
-  --user-code <code>      Override fixture userCode
+  --sequence-start <n>    Override the first sequence number (--start-sequence is an alias)
+  --device-code <code>    Override TELEMETRY_TEST_DEVICE_CODE or fixture deviceCode
+  --user-code <code>      Override TELEMETRY_TEST_USER_CODE or fixture userCode
   --endpoint <url>        POST each payload; omitted means JSON Lines dry-run output
   --token <token>         Bearer token (default: TELEMETRY_INGEST_TOKEN)
-  --help                  Show this help`);
+  --help                  Show this help
+
+Environment:
+  TELEMETRY_TEST_DEVICE_CODE  Optional deviceCode override
+  TELEMETRY_TEST_USER_CODE    Optional userCode override`);
 }

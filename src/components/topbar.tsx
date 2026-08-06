@@ -6,6 +6,7 @@ import { Bell, ChevronDown, RefreshCw, ShieldCheck, UserRound } from "lucide-rea
 
 import type { AuthUser, UserRole } from "@/lib/auth/user";
 import { createClient } from "@/lib/supabase/client";
+import { useRealtimeStatus } from "@/components/realtime-provider";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "통합 관제 대시보드", subtitle: "실시간 해녀 안전 모니터링 시스템" },
@@ -25,11 +26,16 @@ const roleLabels: Record<UserRole, string> = {
 };
 
 export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
+  const realtime = useRealtimeStatus();
   const pathname = usePathname();
   const router = useRouter();
   const meta = pageMeta[pathname] ?? pageMeta["/dashboard"];
   const [profileOpen, setProfileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const connectionLabel = realtime.state === "live" ? "실시간 연결" : realtime.state === "reconnecting" || realtime.state === "connecting" ? "재연결 중" : realtime.state === "polling" ? "polling으로 동작 중" : "연결 실패";
+  const lastReceivedLabel = realtime.lastReceivedAt
+    ? `마지막 정상 수신 ${new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(realtime.lastReceivedAt))}`
+    : "아직 수신된 이벤트 없음";
   const roleText = user.roles.length > 0
     ? user.roles.map((role) => roleLabels[role]).join(" · ")
     : "역할 미지정";
@@ -47,7 +53,7 @@ export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
       <div className="mobile-brand" aria-hidden="true"><ShieldCheck /></div>
       <div className="page-title"><h1>{meta.title}</h1><p>{meta.subtitle}</p></div>
       <div className="top-actions">
-        <div className="connection-status"><RefreshCw aria-hidden="true" /><i className="status-dot" aria-hidden="true" /><span>실시간 연결</span></div>
+        <div className={`connection-status ${realtime.state}`} title={lastReceivedLabel} role="status"><RefreshCw className={realtime.state === "connecting" || realtime.state === "reconnecting" ? "spin" : undefined} aria-hidden="true" /><i className="status-dot" aria-hidden="true" /><span>{connectionLabel}</span></div>
         <button className="notification-button" type="button" aria-label="미확인 알림 3건"><Bell aria-hidden="true" /><span className="notification-badge">3</span></button>
         <div className="profile-menu">
           <button className="profile-button" type="button" aria-expanded={profileOpen} onClick={() => setProfileOpen((open) => !open)}>

@@ -17,6 +17,8 @@ export type RiskMarker = {
   position: MapPosition;
   latitude: number;
   longitude: number;
+  score?: number;
+  calculatedAt?: string;
   warning?: boolean;
 };
 

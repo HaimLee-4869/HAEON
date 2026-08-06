@@ -1,5 +1,5 @@
 [
-  {"deviceCode":"TW-JEJU-0001","userCode":"USER-0001","latitude":33.2456,"longitude":126.5632,"speedKmh":4.2,"batteryLevel":86,"signalStrength":-72,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:00:00.000Z","sequenceNumber":1000},
-  {"deviceCode":"TW-JEJU-0001","userCode":"USER-0001","latitude":33.24605,"longitude":126.56375,"speedKmh":4.5,"batteryLevel":85,"signalStrength":-73,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:01:00.000Z","sequenceNumber":1001},
-  {"deviceCode":"TW-JEJU-0001","userCode":"USER-0001","latitude":33.2465,"longitude":126.5643,"speedKmh":4.8,"batteryLevel":84,"signalStrength":-74,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:02:00.000Z","sequenceNumber":1002}
+  {"deviceCode":"TAEWAK-0112","userCode":"AMA-0112","latitude":33.2456,"longitude":126.5632,"speedKmh":4.2,"batteryLevel":86,"signalStrength":-72,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:00:00.000Z","sequenceNumber":1000},
+  {"deviceCode":"TAEWAK-0112","userCode":"AMA-0112","latitude":33.24605,"longitude":126.56375,"speedKmh":4.5,"batteryLevel":85,"signalStrength":-73,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:01:00.000Z","sequenceNumber":1001},
+  {"deviceCode":"TAEWAK-0112","userCode":"AMA-0112","latitude":33.2465,"longitude":126.5643,"speedKmh":4.8,"batteryLevel":84,"signalStrength":-74,"activityStatus":"MOVING","emergencyButton":false,"measuredAt":"2026-08-06T00:02:00.000Z","sequenceNumber":1002}
 ]

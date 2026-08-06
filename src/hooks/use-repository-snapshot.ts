@@ -5,16 +5,18 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { resolveRepositoryMode } from "@/lib/repositories/repository-factory";
 import { RepositoryError, type RepositoryErrorCode } from "@/lib/repositories/repository-errors";
-import { createClient } from "@/lib/supabase/client";
+import { getBrowserClient } from "@/lib/supabase/client";
 import type { Database } from "@/types/supabase";
+import { useRealtimeStatus } from "@/components/realtime-provider";
 
 export type SnapshotStatus = "loading" | "ready" | "empty" | "UNAUTHENTICATED" | "ACCESS_DENIED" | "error";
 export type SnapshotState<T> = { data: T | null; status: SnapshotStatus; error: string | null; refresh: () => void; refreshing: boolean };
 
 const clients: { browser?: SupabaseClient<Database> } = {};
-function browserClient(): SupabaseClient<Database> { return clients.browser ??= createClient(); }
+function browserClient(): SupabaseClient<Database> { return clients.browser ??= getBrowserClient(); }
 
 export function useRepositorySnapshot<T>(load: (client?: SupabaseClient<Database>) => Promise<T>, isEmpty: (value: T) => boolean, pollMs = 30_000): SnapshotState<T> {
+  const realtime = useRealtimeStatus();
   const [data, setData] = useState<T | null>(null);
   const [status, setStatus] = useState<SnapshotStatus>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -53,9 +55,9 @@ export function useRepositorySnapshot<T>(load: (client?: SupabaseClient<Database
   useEffect(() => {
     mounted.current = true;
     void run();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void run(); }, pollMs);
-    return () => { mounted.current = false; window.clearInterval(timer); };
-  }, [pollMs, run]);
+    const timer = realtime.state === "live" ? undefined : window.setInterval(() => { if (document.visibilityState === "visible") void run(); }, pollMs);
+    return () => { mounted.current = false; if (timer !== undefined) window.clearInterval(timer); };
+  }, [pollMs, realtime.revision, realtime.state, run]);
 
   return { data, status, error, refresh: () => { void run(); }, refreshing };
 }

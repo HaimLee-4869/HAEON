@@ -71,7 +71,7 @@ describe("POST /api/telemetry", () => {
     for (const payload of normalMovement) responses.push(await handler(request(payload)));
 
     expect(responses.map(({ status }) => status)).toEqual([202, 202, 202]);
-    expect(db.getAccepted("TW-JEJU-0001")).toHaveLength(3);
+    expect(db.getAccepted("TAEWAK-0112")).toHaveLength(3);
 
     const duplicate = await handler(request(normalMovement[2]));
     expect(duplicate.status).toBe(200);
@@ -108,16 +108,24 @@ describe("POST /api/telemetry", () => {
         "scripts/telemetry-simulator.mjs",
         "--scenario", "normal-movement",
         "--interval-ms", "0",
+        "--sequence-start", "7000",
         "--endpoint", `http://127.0.0.1:${address.port}/api/telemetry`,
         "--token", TOKEN,
-      ], { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"] });
+      ], {
+        cwd: process.cwd(),
+        env: { ...process.env, TELEMETRY_TEST_DEVICE_CODE: "ENV-DEVICE", TELEMETRY_TEST_USER_CODE: "ENV-USER" },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
       let stderr = "";
       child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString(); });
       const [exitCode] = await once(child, "exit");
 
       expect(stderr).toBe("");
       expect(exitCode).toBe(0);
-      expect(db.getAccepted("TW-JEJU-0001")).toHaveLength(3);
+      const accepted = db.getAccepted("ENV-DEVICE");
+      expect(accepted).toHaveLength(3);
+      expect(accepted.map(({ telemetry }) => telemetry.userCode)).toEqual(["ENV-USER", "ENV-USER", "ENV-USER"]);
+      expect(accepted.map(({ telemetry }) => telemetry.sequenceNumber)).toEqual([7000, 7001, 7002]);
     } finally {
       server.close();
       await once(server, "close");

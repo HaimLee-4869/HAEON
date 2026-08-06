@@ -86,6 +86,9 @@ export function MonitoringDashboard() {
   const updateTime = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.updatedAt));
   if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
   const users = snapshot.data?.users ?? [];
+  const latestDatabaseRisk = users.reduce<(typeof users)[number] | null>((latest, user) => user.riskScore !== null && user.riskScore !== undefined && (!latest || (user.riskScore ?? -1) > (latest.riskScore ?? -1)) ? user : latest, null);
+  const displayedRiskScore = latestDatabaseRisk?.riskScore ?? risk.score;
+  const displayedRiskLabel = latestDatabaseRisk ? latestDatabaseRisk.statusLabel : riskLabel;
   const dbAlerts = snapshot.data?.alerts.filter((item) => item.status === "open") ?? [];
   const metrics: Metric[] = [
     { label: "모니터링 사용자", value: String(users.length), unit: "명", change: "RLS 조회 범위" },
@@ -115,10 +118,10 @@ export function MonitoringDashboard() {
         <section className="panel risk-summary-card">
           <h2>AI 위험 예측 <PublicDataStatus status={status} issues={issues} /></h2>
           <div className="risk-summary-content">
-            <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${risk.score}%` } as React.CSSProperties}><strong>{risk.score}%</strong></div>
+            <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${displayedRiskScore}%` } as React.CSSProperties}><strong>{displayedRiskScore}%</strong></div>
             <div className="risk-summary-copy">
               <small>위험 가능성</small>
-              <h3>{riskLabel} 단계</h3>
+              <h3>{displayedRiskLabel} 단계</h3>
               <p>{risk.factors[0]?.description ?? marine.marineForecast}<br />업데이트 {updateTime}</p>
             </div>
           </div>
