@@ -41,4 +41,19 @@ describe("service parsers", () => {
   it("업스트림 오류 코드를 구분한다", () => {
     assert.throws(() => createPublicDataParser("weather-alert").parse({ response: { header: { resultCode: "30", resultMsg: "SERVICE_KEY_IS_NOT_REGISTERED_ERROR" } } }), PublicDataError);
   });
+
+  it("HTTP 200 XML 인증 오류를 AUTHENTICATION으로 구분한다", () => {
+    const xml = `<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</errMsg><returnAuthMsg>등록되지 않은 서비스키</returnAuthMsg><returnReasonCode>30</returnReasonCode></cmmMsgHeader></OpenAPI_ServiceResponse>`;
+    assert.throws(
+      () => createPublicDataParser("marine-forecast").parse(xml),
+      (error: unknown) => error instanceof PublicDataError && error.code === "AUTHENTICATION",
+    );
+  });
+
+  it("HTTP 200 기관 오류를 UPSTREAM_ERROR로 구분한다", () => {
+    assert.throws(
+      () => createPublicDataParser("wave-observation").parse({ header: { resultCode: "99", resultMsg: "UNKNOWN_ERROR" } }),
+      (error: unknown) => error instanceof PublicDataError && error.code === "UPSTREAM_ERROR",
+    );
+  });
 });

@@ -3,7 +3,8 @@ export type PublicDataErrorCode =
   | "TIMEOUT"
   | "NETWORK"
   | "HTTP"
-  | "UPSTREAM"
+  | "AUTHENTICATION"
+  | "UPSTREAM_ERROR"
   | "NO_DATA"
   | "PARSE";
 

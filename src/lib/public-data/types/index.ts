@@ -34,9 +34,11 @@ export interface ShortTermForecastParams extends PaginationParams {
 }
 
 export interface OceanStationParams extends PaginationParams {
-  ObsCode: string;
-  Date?: string;
-  ResultType?: "json" | "xml";
+  pageNo?: number;
+  numOfRows?: number;
+  type: "json" | "xml";
+  obsCode: string;
+  reqDate?: string;
 }
 
 export type WaveObservationParams = OceanStationParams;
@@ -46,7 +48,7 @@ export type TideForecastParams = OceanStationParams;
 export type OceanBuoyParams = OceanStationParams;
 
 export interface MarineForecastParams extends DateRangeParams {
-  stnId: string;
+  regId: string;
 }
 
 export interface PublicDataRequestMap {
