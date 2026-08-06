@@ -22,7 +22,7 @@ function createClient<S extends PublicDataService>(service: S): PublicDataClient
         const text = await http.get(PUBLIC_DATA_ENDPOINTS[service], {
           ...credential,
           ...params,
-        } as Record<string, QueryValue>, service);
+        } as Record<string, QueryValue>);
         try {
           return createPublicDataParser(service).parse(text);
         } catch (error: unknown) {
