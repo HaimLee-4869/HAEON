@@ -106,7 +106,7 @@ export function MonitoringMap({ users }: { users: readonly MonitoringUser[] }) {
 
   return (
     <section className="panel map-panel">
-      <div className="panel-header"><h2>실시간 위치 모니터링 <span className="live-badge">● Live</span></h2><Link href="/risk">AI 위험 예측 보기 →</Link></div>
+      <div className="panel-header"><h2>실시간 위치 모니터링 <span className="live-badge">● Live</span></h2><Link href="/risk">위험도 분석 보기 →</Link></div>
       <div className="map-canvas kakao-map-canvas">
         <KakaoMap mode="monitoring" onReady={handleReady} onMapClick={() => setSelectedId(null)} />
         <div className="map-controls">

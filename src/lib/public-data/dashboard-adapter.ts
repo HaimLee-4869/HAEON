@@ -56,7 +56,7 @@ export function adaptPublicData(snapshot: PublicDataSnapshot, now = new Date()):
   const tide = latest(snapshot["tidal-observation"]?.items);
   const current = latest(snapshot["tidal-current"]?.items) ?? buoy;
   const forecast = snapshot["marine-forecast"]?.items[0];
-  const alertTitle = String(alertRecord?.values.title ?? alertRecord?.raw.title ?? "발효 중인 기상특보 없음");
+  const alertTitle = String(alertRecord?.values.title ?? alertRecord?.raw.title ?? "기상특보 정보 없음");
   const tides = nextTides(snapshot, now);
   const marine: MarineDashboardData = {
     weatherAlert: weatherAlert(alertTitle),

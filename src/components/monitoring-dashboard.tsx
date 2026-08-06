@@ -4,7 +4,6 @@ import {
   Bell,
   Building2,
   CircleAlert,
-  Clock3,
   FishSymbol,
   Landmark,
   ShieldCheck,
@@ -26,14 +25,6 @@ type Metric = {
   tone?: "safe" | "danger" | "info" | "brand";
 };
 
-const defaultMetrics: Metric[] = [
-  { label: "모니터링 사용자", value: "128", unit: "명", change: "▲ 12명 전일 대비" },
-  { label: "활동 중", value: "98", unit: "명", change: "▲ 8명 전일 대비", tone: "safe" },
-  { label: "위험 감지", value: "7", unit: "건", change: "▲ 3건 전일 대비", tone: "danger" },
-  { label: "알림 발송", value: "23", unit: "건", change: "▲ 5건 전일 대비", tone: "info" },
-  { label: "AI 예측 정확도", value: "91.2", unit: "%", change: "▲ 2.4% 전월 대비", tone: "brand" },
-];
-
 type Alert = {
   title: string;
   description: string;
@@ -41,11 +32,6 @@ type Alert = {
   tone: "red" | "orange" | "blue";
   icon: LucideIcon;
 };
-
-const staticAlerts: Alert[] = [
-  { title: "위험구역 접근 감지", description: "사용자 AMA-0321", time: "10:18", tone: "orange", icon: Bell },
-  { title: "장시간 활동 없음", description: "사용자 AMA-0178 · 30분 이상", time: "10:10", tone: "blue", icon: Clock3 },
-];
 
 const organizations: Array<{ label: string; icon: LucideIcon; tone: string }> = [
   { label: "해양수산부", icon: Landmark, tone: "ministry" },
@@ -95,12 +81,11 @@ export function MonitoringDashboard() {
     { label: "활동 중", value: String(users.filter((user) => user.activity !== "idle" && user.status !== "offline").length), unit: "명", change: "최신 위치 기준", tone: "safe" },
     { label: "위험 감지", value: String(users.filter((user) => user.status === "warning" || user.status === "danger").length), unit: "건", change: "최신 위험점수 기준", tone: "danger" },
     { label: "열린 알림", value: String(dbAlerts.length), unit: "건", change: "미해결 알림", tone: "info" },
-    defaultMetrics[4],
+    { label: "위험 분석 점수", value: String(displayedRiskScore), unit: "점", change: "규칙 기반 계산", tone: "brand" },
   ];
   const alerts: Alert[] = [
     { title: marine.weatherAlert === "none" ? "기상특보 현황" : "기상특보 발효", description: marine.weatherAlertTitle, time: updateTime, tone: marine.weatherAlert === "none" ? "blue" : "red", icon: CircleAlert },
     ...dbAlerts.slice(0, 2).map((item) => ({ title: item.title, description: item.message, time: new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(item.occurredAt)), tone: item.severity === "danger" ? "red" as const : "orange" as const, icon: Bell })),
-    ...(dbAlerts.length === 0 ? staticAlerts : []),
   ];
   return (
     <div className="dashboard-grid">
@@ -116,11 +101,11 @@ export function MonitoringDashboard() {
 
       <div className="dashboard-right-stack">
         <section className="panel risk-summary-card">
-          <h2>AI 위험 예측 <PublicDataStatus status={status} issues={issues} /></h2>
+          <h2>실시간 위험 분석 <PublicDataStatus status={status} issues={issues} /></h2>
           <div className="risk-summary-content">
-            <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${displayedRiskScore}%` } as React.CSSProperties}><strong>{displayedRiskScore}%</strong></div>
+            <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${displayedRiskScore}%` } as React.CSSProperties}><strong>{displayedRiskScore}점</strong></div>
             <div className="risk-summary-copy">
-              <small>위험 가능성</small>
+              <small>규칙 기반 위험점수</small>
               <h3>{displayedRiskLabel} 단계</h3>
               <p>{risk.factors[0]?.description ?? marine.marineForecast}<br />업데이트 {updateTime}</p>
             </div>

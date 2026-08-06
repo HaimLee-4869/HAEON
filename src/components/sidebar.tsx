@@ -16,7 +16,7 @@ import {
 const navigation = [
   { label: "통합 대시보드", icon: LayoutDashboard, href: "/dashboard" },
   { label: "위치 모니터링", icon: MapPin, href: "/monitoring" },
-  { label: "AI 위험 예측", icon: Radar, href: "/risk" },
+  { label: "실시간 위험 분석", icon: Radar, href: "/risk" },
   { label: "알림 관리", icon: Bell, href: "/alerts" },
   { label: "데이터 분석", icon: ChartNoAxesCombined, href: "/analytics" },
   { label: "운영 관리", icon: SlidersHorizontal, href: "/operations" },

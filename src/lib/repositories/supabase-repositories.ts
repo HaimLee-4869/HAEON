@@ -109,6 +109,7 @@ export class SupabaseRepositoryDataGateway implements RepositoryDataGateway {
           .from("device_locations")
           .select("*")
           .eq("device_id", deviceId)
+          .order("sequence_number", { ascending: false, nullsFirst: false })
           .order("measured_at", { ascending: false })
           .limit(1),
       ),

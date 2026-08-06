@@ -47,14 +47,14 @@ export function RiskAlertList({ alerts, selectedId, onSelect }: { alerts: readon
   );
 }
 
-export function RiskSummaryCard({ summary }: { summary: RiskSummary }) {
+export function RiskSummaryCard({ summary, updatedAtLabel }: { summary: RiskSummary; updatedAtLabel: string }) {
   const tone = summary.label === "안전" ? "safe" : summary.label === "주의" ? "caution" : summary.label === "경고" ? "warning" : "danger";
   return (
     <section className="panel risk-detail-summary">
-      <div className="compact-card-header"><h2>AI 위험 예측 요약</h2><button type="button" disabled>더보기 ›</button></div>
+      <div className="compact-card-header"><h2>실시간 위험 분석 요약</h2><button type="button" disabled>더보기 ›</button></div>
       <div className="risk-detail-content">
-        <div className={`risk-detail-copy ${tone}`}><small>현재 위험도</small><h3>{summary.label}{summary.score >= 50 ? " ↑" : ""}</h3><p>{summary.description}<br />{summary.factors.slice(0, 2).join(" · ") || "정상 범위"}<br />{riskUpdateTime}</p></div>
-        <div className={`risk-gauge dynamic-risk-gauge ${tone}`} style={{ "--risk-score": `${summary.score}%` } as React.CSSProperties}><strong>{summary.score}%</strong></div>
+        <div className={`risk-detail-copy ${tone}`}><small>현재 위험도</small><h3>{summary.label}{summary.score >= 50 ? " ↑" : ""}</h3><p>{summary.description}<br />{summary.factors.slice(0, 2).join(" · ") || "정상 범위"}<br />{updatedAtLabel}</p></div>
+        <div className={`risk-gauge dynamic-risk-gauge ${tone}`} style={{ "--risk-score": `${summary.score}%` } as React.CSSProperties}><strong>{summary.score}점</strong></div>
       </div>
     </section>
   );
@@ -119,7 +119,7 @@ export function RiskPredictionDashboard() {
     <div className="risk-dashboard-grid">
       <RiskAlertList alerts={alerts} selectedId={selectedAlert?.id} onSelect={(alert) => setSelectedAlertId(alert.id)} />
       <RiskMapPanel markers={markers} updatedAtLabel={snapshot.data?.updatedAtLabel ?? riskUpdateTime} targetFilter={targetFilter} regionFilter={regionFilter} levelFilter={levelFilter} selectedMarkerId={selectedAlert?.markerId} onTargetChange={setTargetFilter} onRegionChange={setRegionFilter} onLevelChange={setLevelFilter} />
-      <div className="risk-right-stack"><RiskSummaryCard summary={riskSummary} /><MarineEnvironmentCard marine={marine} status={status} issues={issues} /><DeviceConnectionCard online={markers.filter((marker) => marker.status !== "offline").length} total={markers.length} updatedAt={snapshot.data?.updatedAtLabel ?? riskUpdateTime} /></div>
+      <div className="risk-right-stack"><RiskSummaryCard summary={riskSummary} updatedAtLabel={snapshot.data?.updatedAtLabel ?? riskUpdateTime} /><MarineEnvironmentCard marine={marine} status={status} issues={issues} /><DeviceConnectionCard online={markers.filter((marker) => marker.status !== "offline").length} total={markers.length} updatedAt={snapshot.data?.updatedAtLabel ?? riskUpdateTime} /></div>
     </div>
   );
 }

@@ -15,6 +15,14 @@ function response(service: PublicDataService, records: Array<Partial<NormalizedP
 }
 
 describe("dashboard public data adapter", () => {
+  it("labels missing weather data as unavailable instead of a normal observation", () => {
+    const result = adaptPublicData({}, new Date("2026-08-06T06:30:00.000Z"));
+
+    expect(result.marine.weatherAlertTitle).toBe("기상특보 정보 없음");
+    expect(result.marine.waveHeightM).toBeNull();
+    expect(result.marine.marineForecast).toBe("해상예보 정보 없음");
+  });
+
   it("selects latest observations and converts them to the risk engine input", () => {
     const now = new Date("2026-08-06T06:30:00.000Z");
     const result = adaptPublicData({

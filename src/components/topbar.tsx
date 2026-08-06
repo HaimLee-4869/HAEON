@@ -11,7 +11,7 @@ import { useRealtimeStatus } from "@/components/realtime-provider";
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "통합 관제 대시보드", subtitle: "실시간 해녀 안전 모니터링 시스템" },
   "/monitoring": { title: "위치 모니터링", subtitle: "해녀와 스마트 웨어러블의 위치·상태 현황" },
-  "/risk": { title: "AI 위험 예측", subtitle: "실시간 해녀 위험 분석 및 대응 현황" },
+  "/risk": { title: "실시간 위험 분석", subtitle: "규칙 기반 해녀 위험점수 및 대응 현황" },
   "/alerts": { title: "위험 알림 관리", subtitle: "위험 알림 확인과 처리 상태 관리" },
   "/analytics": { title: "활동·위험 분석", subtitle: "활동 추이와 위험 발생 통계" },
   "/operations": { title: "운영 관리", subtitle: "해녀·해역과 스마트 웨어러블 통합 관리" },
@@ -32,7 +32,11 @@ export function Topbar({ user }: Readonly<{ user: AuthUser }>) {
   const meta = pageMeta[pathname] ?? pageMeta["/dashboard"];
   const [profileOpen, setProfileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const connectionLabel = realtime.state === "live" ? "실시간 연결" : realtime.state === "reconnecting" || realtime.state === "connecting" ? "재연결 중" : realtime.state === "polling" ? "polling으로 동작 중" : "연결 실패";
+  const connectionLabel = realtime.state === "live"
+    ? realtime.lastReceivedAt ? "실시간 수신" : "채널 연결 · 이벤트 대기"
+    : realtime.state === "reconnecting" || realtime.state === "connecting"
+      ? "재연결 중"
+      : realtime.state === "polling" ? "polling으로 동작 중" : "연결 실패";
   const lastReceivedLabel = realtime.lastReceivedAt
     ? `마지막 정상 수신 ${new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(new Date(realtime.lastReceivedAt))}`
     : "아직 수신된 이벤트 없음";
