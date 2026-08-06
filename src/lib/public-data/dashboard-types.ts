@@ -27,6 +27,10 @@ export type MarineDashboardData = {
   tideLevelCm: number | null;
   nextTides: TideEvent[];
   marineForecast: string;
+  precipitationMm: number | null;
+  precipitationProbability: number | null;
+  precipitationType: string | null;
+  windSource: "ocean-observation" | "short-term-forecast" | null;
   observedAt: string | null;
   updatedAt: string;
 };

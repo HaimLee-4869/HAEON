@@ -8,6 +8,7 @@ export const DASHBOARD_PUBLIC_DATA_SERVICES: readonly PublicDataService[] = [
 ];
 
 type ErrorEnvelope = { error?: { code?: unknown; message?: unknown } };
+type NoDataEnvelope = { status?: unknown; data?: unknown; message?: unknown; service?: unknown };
 
 export class DashboardPublicDataError extends Error {
   constructor(public readonly service: PublicDataService, public readonly code: string, message: string) {
@@ -33,6 +34,10 @@ export async function getPublicData(service: PublicDataService): Promise<Normali
       const code = typeof envelope?.error?.code === "string" ? envelope.error.code : `HTTP_${response.status}`;
       const message = typeof envelope?.error?.message === "string" ? envelope.error.message : "공공데이터를 조회하지 못했습니다.";
       throw new DashboardPublicDataError(service, code, message);
+    }
+    const noData = payload as NoDataEnvelope | null;
+    if (noData?.status === "no_data" && noData.data === null && noData.service === service) {
+      throw new DashboardPublicDataError(service, "NO_DATA", typeof noData.message === "string" ? noData.message : "현재 조회 가능한 데이터가 없습니다.");
     }
     if (!isResponse(payload, service)) throw new DashboardPublicDataError(service, "PARSE", "공공데이터 응답 형식이 올바르지 않습니다.");
     if (payload.items.length === 0) throw new DashboardPublicDataError(service, "NO_DATA", "현재 조회 가능한 데이터가 없습니다.");

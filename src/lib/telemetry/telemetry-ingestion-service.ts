@@ -22,6 +22,9 @@ function assessRisk(telemetry: TelemetryPayload): RiskResult {
     lastMovementAt: telemetry.activityStatus === "MOVING" ? telemetry.measuredAt : null,
     communicationStatus: "online",
     isInDangerZone: telemetry.activityStatus === "DANGER_ZONE",
+    batteryLevel: telemetry.batteryLevel,
+    emergencyButton: telemetry.emergencyButton,
+    speedKmh: telemetry.speedKmh,
   });
 }
 

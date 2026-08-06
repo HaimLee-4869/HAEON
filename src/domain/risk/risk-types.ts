@@ -25,6 +25,12 @@ export type RiskInput = {
   nextHighTideAt?: string | null;
   communicationStatus?: DeviceCommunicationStatus | null;
   isInDangerZone?: boolean | null;
+  precipitationMm?: number | null;
+  precipitationProbability?: number | null;
+  batteryLevel?: number | null;
+  emergencyButton?: boolean | null;
+  speedKmh?: number | null;
+  communicationDelayMinutes?: number | null;
 };
 
 export type RiskFactorCode =
@@ -38,7 +44,12 @@ export type RiskFactorCode =
   | "high_wave"
   | "fast_current"
   | "low_water_temperature"
-  | "compound_weather";
+  | "compound_weather"
+  | "heavy_precipitation"
+  | "low_battery"
+  | "emergency_button"
+  | "abnormal_speed"
+  | "communication_delayed";
 
 export type RiskFactorCategory = "activity" | "location" | "device" | "work" | "weather" | "ocean";
 

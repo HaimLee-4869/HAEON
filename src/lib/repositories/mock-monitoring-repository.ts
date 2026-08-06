@@ -9,7 +9,7 @@ import type {
 
 class MockMonitoringRepository implements MonitoringRepository, RiskRepository {
   async getMonitoringSnapshot(): Promise<MonitoringSnapshot> {
-    return { users: monitoringUsers.map((user) => ({ ...user, position: { ...user.position } })), organizations: [], alerts: [], devices: [] };
+    return { users: monitoringUsers.map((user) => ({ ...user, dataSource: "mock" as const, position: { ...user.position } })), organizations: [], alerts: [], devices: [] };
   }
 
   async getRiskSnapshot(): Promise<RiskSnapshot> {

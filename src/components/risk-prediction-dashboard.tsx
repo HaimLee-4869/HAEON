@@ -10,6 +10,7 @@ import type { MarineDashboardData, PublicDataIssue, PublicDataLoadStatus } from 
 import type { LevelFilter, RegionFilter, TargetFilter } from "@/components/risk-map-panel";
 import { riskUpdateTime } from "@/data/risk-data";
 import { calculateRisk } from "@/domain/risk/risk-engine";
+import { formatCurrentObservation } from "@/lib/public-data/dashboard-adapter";
 import type { RiskLevel as CalculatedRiskLevel, RiskResult } from "@/domain/risk/risk-types";
 import type { RiskAlert, RiskIconName, RiskSummary } from "@/types/risk";
 import { useRiskSnapshot } from "@/hooks/use-risk-snapshot";
@@ -67,12 +68,15 @@ function tideLabel(marine: MarineDashboardData): string {
 }
 
 export function MarineEnvironmentCard({ marine, status, issues }: { marine: MarineDashboardData; status: PublicDataLoadStatus; issues: readonly PublicDataIssue[] }) {
+  const currentNoData = issues.some((issue) => issue.service === "tidal-current" && issue.code === "NO_DATA");
+  const currentValue = formatCurrentObservation(marine.currentDirectionDegrees, marine.currentSpeedCms, currentNoData);
   const fields: Array<{ label: string; value: string; icon: LucideIcon; danger?: boolean }> = [
     { label: "기상특보", value: marine.weatherAlertTitle, icon: CloudRainWind, danger: marine.weatherAlert !== "none" },
     { label: "풍속", value: value(marine.windSpeedMps, "m/s"), icon: Wind },
+    { label: "단기예보 강수", value: marine.precipitationMm === null ? "데이터 없음" : `${marine.precipitationMm.toFixed(1)} mm · 강수확률 ${marine.precipitationProbability === null ? "데이터 없음" : `${marine.precipitationProbability.toFixed(0)}%`}`, icon: CloudRainWind },
     { label: "파고 · 파주기", value: `${value(marine.waveHeightM, "m")} · ${value(marine.wavePeriodSeconds, "s")}`, icon: Waves },
     { label: "수온", value: value(marine.waterTemperatureC, "℃"), icon: Thermometer },
-    { label: "유향 · 유속", value: `${value(marine.currentDirectionDegrees, "°", 0)} · ${value(marine.currentSpeedCms, "cm/s")}`, icon: Droplets },
+    { label: "유향 · 유속", value: currentValue, icon: Droplets },
     { label: "다음 조석", value: tideLabel(marine), icon: Gauge },
     { label: "해상예보", value: marine.marineForecast, icon: CloudRainWind },
   ];
@@ -80,7 +84,7 @@ export function MarineEnvironmentCard({ marine, status, issues }: { marine: Mari
     <section className="panel risk-info-card">
       <div className="panel-header"><h2>주요 해양환경 정보</h2><PublicDataStatus status={status} issues={issues} /></div>
       <div className="environment-list">{fields.map(({ label, value: displayValue, icon: Icon, danger }) => <div className="environment-row" key={label}><span><Icon aria-hidden="true" />{label}</span><b className={danger ? "danger" : undefined} title={displayValue}>{displayValue}</b></div>)}</div>
-      <time className="card-update-time">관측 {marine.observedAt ? new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.observedAt)) : "—"}</time>
+      <time className="card-update-time">공공 관측 데이터 · 관측 {marine.observedAt ? new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.observedAt)) : "데이터 없음"} · 풍속 {marine.windSource === "short-term-forecast" ? "단기예보 대체" : marine.windSource === "ocean-observation" ? "해양관측" : "데이터 없음"}</time>
     </section>
   );
 }

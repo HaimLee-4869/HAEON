@@ -55,5 +55,10 @@ export function usePublicData() {
     return () => window.clearTimeout(task);
   }, [refresh]);
   const viewModel = useMemo(() => adaptPublicData(snapshot, updatedAt ? new Date(updatedAt) : new Date()), [snapshot, updatedAt]);
-  return { ...viewModel, status, issues, updatedAt, refresh };
+  const tidalCurrentNoData = issues.some((issue) => issue.service === "tidal-current" && issue.code === "NO_DATA");
+  return {
+    ...viewModel,
+    riskInput: tidalCurrentNoData ? { ...viewModel.riskInput, currentSpeedCms: null } : viewModel.riskInput,
+    status, issues, updatedAt, refresh, tidalCurrentNoData,
+  };
 }

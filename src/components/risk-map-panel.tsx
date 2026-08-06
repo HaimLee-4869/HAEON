@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KakaoMap } from "@/components/kakao-map";
-import { buoyLocations, levelFilters, regionFilters, riskCoastSegments, targetFilters } from "@/data/risk-data";
+import { levelFilters, regionFilters, riskCoastSegments, targetFilters } from "@/data/risk-data";
 import { createMapIcon, type MapIconName } from "@/lib/kakao-overlay-dom";
 import type { KakaoCustomOverlayInstance, KakaoDrawable, KakaoMapInstance, KakaoMapsApi } from "@/types/kakao-maps";
 import type { RiskLevel, RiskMarker, RiskRegion, RiskTarget } from "@/types/risk";
@@ -50,17 +50,6 @@ export function RiskMapPanel({ targetFilter, regionFilter, levelFilter, selected
       const line = new mapContext.api.Polyline({ path: segment.path.map((point) => new mapContext.api.LatLng(point.latitude, point.longitude)), strokeWeight: 7, strokeColor: coastColors[segment.level], strokeOpacity: .9, strokeStyle: "shortdash" });
       line.setMap(mapContext.map);
       staticOverlays.push(line);
-    });
-
-    buoyLocations.forEach((buoy) => {
-      const content = document.createElement("span");
-      content.className = "kakao-buoy-marker";
-      content.setAttribute("role", "img");
-      content.setAttribute("aria-label", "해양 관측 부표");
-      content.appendChild(createMapIcon("anchor"));
-      const overlay = new mapContext.api.CustomOverlay({ position: new mapContext.api.LatLng(buoy.latitude, buoy.longitude), content, xAnchor: .5, yAnchor: .5, zIndex: 4 });
-      overlay.setMap(mapContext.map);
-      staticOverlays.push(overlay);
     });
 
     return () => staticOverlays.forEach((overlay) => overlay.setMap(null));

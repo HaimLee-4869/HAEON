@@ -13,8 +13,9 @@ test("public data health endpoint reports every integration", async ({ request }
 test("telemetry rejects unauthenticated and invalid requests without leaking secrets", async ({ request }) => {
   const token = process.env.TELEMETRY_INGEST_TOKEN;
   test.skip(!token, "TELEMETRY_INGEST_TOKEN is required for telemetry E2E tests");
+  const telemetry = validTelemetry[0];
 
-  const unauthorized = await request.post("/api/telemetry", { data: validTelemetry[0] });
+  const unauthorized = await request.post("/api/telemetry", { data: telemetry });
   expect(unauthorized.status()).toBe(401);
 
   const invalid = await request.post("/api/telemetry", {
@@ -25,9 +26,10 @@ test("telemetry rejects unauthenticated and invalid requests without leaking sec
 
   const accepted = await request.post("/api/telemetry", {
     headers: { Authorization: `Bearer ${token}` },
-    data: validTelemetry[0],
+    data: telemetry,
   });
-  expect([200, 202]).toContain(accepted.status());
+  // The fixed fixture is intentionally idempotent against a persistent test DB.
+  expect([200, 202, 409]).toContain(accepted.status());
 
   for (const response of [unauthorized, invalid, accepted]) {
     const text = await response.text();

@@ -21,13 +21,16 @@ function createUserPopup(user: MonitoringUser) {
   const card = document.createElement("article");
   card.className = `selected-user-card kakao-user-popup status-${user.status}`;
   const heading = document.createElement("h3");
-  heading.append(`사용자 ID : ${user.name} `);
+  heading.append(`해녀 사용자 : ${user.name} `);
   const badge = document.createElement("span");
   badge.textContent = user.statusLabel;
   heading.appendChild(badge);
   card.appendChild(heading);
   const list = document.createElement("dl");
-  [["위치", user.location], ["활동", user.activity], ["속도", user.speed], ["업데이트", user.updatedAt]].forEach(([term, description]) => {
+  const source = user.dataSource === "simulation_telemetry"
+    ? "실시간 테스트 · 시뮬레이션 텔레메트리"
+    : user.dataSource === "seed" ? "Supabase seed/test" : "mock repository";
+  [["배정 장치", user.deviceId ?? "미배정"], ["최신 위치 출처", source], ["최신 sequence", user.sequenceNumber?.toString() ?? "없음"], ["마지막 통신", user.lastCommunicatedAt ? new Date(user.lastCommunicatedAt).toLocaleString("ko-KR") : "통신 기록 없음"], ["배터리", user.batteryLevel === null || user.batteryLevel === undefined ? "데이터 없음" : `${user.batteryLevel}%`], ["활동 상태", user.activity], ["좌표", `${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`]].forEach(([term, description]) => {
     const dt = document.createElement("dt"); dt.textContent = term;
     const dd = document.createElement("dd"); dd.textContent = description;
     list.append(dt, dd);
@@ -114,7 +117,7 @@ export function MonitoringMap({ users }: { users: readonly MonitoringUser[] }) {
           <button type="button" aria-label="지도 확대" onClick={() => changeLevel(Math.max(mapLevel - 1, MIN_MAP_LEVEL))} disabled={!mapContext || mapLevel <= MIN_MAP_LEVEL}><Plus /></button>
           <button type="button" aria-label="지도 축소" onClick={() => changeLevel(Math.min(mapLevel + 1, MAX_MAP_LEVEL))} disabled={!mapContext || mapLevel >= MAX_MAP_LEVEL}><Minus /></button>
         </div>
-        <div className="map-legend" aria-label="위험도 범례"><span><i className="safe" />안전</span><span><i className="caution" />주의</span><span><i className="warning" />경고</span><span><i className="danger" />위험</span><span><i className="offline" />통신 없음</span></div>
+        <div className="map-legend" aria-label="지도 범례"><span><i className="safe" />해녀·스마트 태왁</span><span><i className="caution" />시뮬레이션/시드</span><span><i className="danger" />위험구역</span><span><i className="offline" />통신 없음</span></div>
       </div>
     </section>
   );

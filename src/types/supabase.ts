@@ -17,6 +17,7 @@ export type Database = {
       alerts: {
         Row: {
           acknowledged_at: string | null
+          assigned_profile_id: string | null
           created_at: string
           device_id: string | null
           haenyeo_id: string | null
@@ -25,6 +26,7 @@ export type Database = {
           message: string
           occurred_at: string
           resolved_at: string | null
+          response_started_at: string | null
           severity: string
           status: string
           title: string
@@ -33,6 +35,7 @@ export type Database = {
         }
         Insert: {
           acknowledged_at?: string | null
+          assigned_profile_id?: string | null
           created_at?: string
           device_id?: string | null
           haenyeo_id?: string | null
@@ -41,6 +44,7 @@ export type Database = {
           message: string
           occurred_at: string
           resolved_at?: string | null
+          response_started_at?: string | null
           severity: string
           status?: string
           title: string
@@ -49,6 +53,7 @@ export type Database = {
         }
         Update: {
           acknowledged_at?: string | null
+          assigned_profile_id?: string | null
           created_at?: string
           device_id?: string | null
           haenyeo_id?: string | null
@@ -57,6 +62,7 @@ export type Database = {
           message?: string
           occurred_at?: string
           resolved_at?: string | null
+          response_started_at?: string | null
           severity?: string
           status?: string
           title?: string
@@ -64,6 +70,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "alerts_assigned_profile_id_fkey"
+            columns: ["assigned_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "alerts_device_id_fkey"
             columns: ["device_id"]

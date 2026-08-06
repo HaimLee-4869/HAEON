@@ -18,7 +18,7 @@ const data = {
   locations: [{ id: "location-1", device_id: "device-1", haenyeo_id: "person-1", latitude: 33.4, longitude: 126.8, location: null, speed_kmh: 1.25, activity_status: "diving", measured_at: "2026-08-06T01:01:00Z", created_at: "2026-08-06T01:01:00Z", emergency_button: false, raw_payload: null, sequence_number: null, signal_strength: null }],
   sessions: [{ id: "session-1", haenyeo_id: "person-1", device_id: "device-1", started_at: "2026-08-06T00:00:00Z", ended_at: null, departure_location: null, returned_safely: null, status: "active", created_at: "2026-08-06T00:00:00Z", updated_at: "2026-08-06T00:00:00Z" }],
   riskScores: [{ id: "risk-1", haenyeo_id: "person-1", device_id: "device-1", score: 88, level: "danger", factors: { waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true }, calculated_at: "2026-08-06T01:02:00Z", created_at: "2026-08-06T01:02:00Z" }],
-  alerts: [{ id: "alert-1", haenyeo_id: "person-1", device_id: "device-1", type: "danger_zone", severity: "danger", title: "위험구역 접근", message: "즉시 확인 필요", location: null, status: "open", occurred_at: "2026-08-06T01:03:00Z", acknowledged_at: null, resolved_at: null, created_at: "2026-08-06T01:03:00Z", updated_at: "2026-08-06T01:03:00Z" }],
+  alerts: [{ id: "alert-1", haenyeo_id: "person-1", device_id: "device-1", assigned_profile_id: null, type: "danger_zone", severity: "danger", title: "위험구역 접근", message: "즉시 확인 필요", location: null, status: "open", occurred_at: "2026-08-06T01:03:00Z", acknowledged_at: null, response_started_at: null, resolved_at: null, created_at: "2026-08-06T01:03:00Z", updated_at: "2026-08-06T01:03:00Z" }],
 } satisfies Awaited<ReturnType<RepositoryDataGateway["load"]>>;
 
 const gateway: RepositoryDataGateway = { async load() { return data; } };

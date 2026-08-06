@@ -212,6 +212,10 @@ function toMonitoringUsers(data: RepositoryData): MonitoringUser[] {
       lastCommunicatedAt: device.last_communicated_at,
       riskScore: score?.score ?? null,
       organizationName: data.organizations.find(({ id }) => id === person.organization_id)?.name,
+      sequenceNumber: location.sequence_number,
+      dataSource: location.sequence_number !== null || location.raw_payload !== null
+        ? "simulation_telemetry"
+        : "seed",
     }];
   });
 }
@@ -289,7 +293,7 @@ export class SupabaseMonitoringRepository implements MonitoringRepository {
       users: toMonitoringUsers(data),
       organizations: data.organizations.map(({ id, name, region, type }) => ({ id, name, region, type })),
       devices: data.devices.map((device) => ({ id: device.id, code: device.device_code, type: device.device_type, status: device.status, batteryLevel: device.battery_level, assignedUserId: device.assigned_haenyeo_id, lastCommunicatedAt: device.last_communicated_at })),
-      alerts: data.alerts.map((alert) => ({ id: alert.id, title: alert.title, message: alert.message, severity: alert.severity, status: alert.status, occurredAt: alert.occurred_at, userId: alert.haenyeo_id, deviceId: alert.device_id })),
+      alerts: data.alerts.map((alert) => ({ id: alert.id, title: alert.title, message: alert.message, severity: alert.severity, status: alert.status, occurredAt: alert.occurred_at, acknowledgedAt: alert.acknowledged_at, responseStartedAt: alert.response_started_at, resolvedAt: alert.resolved_at, assignedProfileId: alert.assigned_profile_id, userId: alert.haenyeo_id, deviceId: alert.device_id })),
     };
   }
 }

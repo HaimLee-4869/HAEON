@@ -16,6 +16,7 @@ import { usePublicData } from "@/hooks/use-public-data";
 import { calculateRisk } from "@/domain/risk/risk-engine";
 import { useMonitoringSnapshot } from "@/hooks/use-monitoring-snapshot";
 import { RepositoryState } from "@/components/repository-state";
+import { formatCurrentObservation } from "@/lib/public-data/dashboard-adapter";
 
 type Metric = {
   label: string;
@@ -66,7 +67,7 @@ function AlertItem({ alert }: { alert: Alert }) {
 
 export function MonitoringDashboard() {
   const snapshot = useMonitoringSnapshot();
-  const { marine, riskInput, status, issues } = usePublicData();
+  const { marine, riskInput, status, issues, tidalCurrentNoData } = usePublicData();
   const risk = calculateRisk(riskInput);
   const riskLabel = { safe: "안전", caution: "주의", warning: "경고", danger: "위험" }[risk.level];
   const updateTime = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.updatedAt));
@@ -85,6 +86,7 @@ export function MonitoringDashboard() {
   ];
   const alerts: Alert[] = [
     { title: marine.weatherAlert === "none" ? "기상특보 현황" : "기상특보 발효", description: marine.weatherAlertTitle, time: updateTime, tone: marine.weatherAlert === "none" ? "blue" : "red", icon: CircleAlert },
+    ...(tidalCurrentNoData ? [{ title: "조류 관측", description: formatCurrentObservation(marine.currentDirectionDegrees, marine.currentSpeedCms, true), time: updateTime, tone: "blue" as const, icon: CircleAlert }] : []),
     ...dbAlerts.slice(0, 2).map((item) => ({ title: item.title, description: item.message, time: new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(item.occurredAt)), tone: item.severity === "danger" ? "red" as const : "orange" as const, icon: Bell })),
   ];
   return (

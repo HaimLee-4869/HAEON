@@ -1,2 +1,2 @@
-import { SecondaryPage } from "@/components/secondary-page";
-export default function AnalyticsPage() { return <SecondaryPage page="analytics" />; }
+import { AnalyticsDashboard } from "@/components/analytics-dashboard";
+export default function AnalyticsPage() { return <AnalyticsDashboard />; }

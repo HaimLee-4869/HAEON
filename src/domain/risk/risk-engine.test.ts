@@ -94,3 +94,15 @@ test("결측 데이터와 유효하지 않은 시각은 위험으로 간주하�
   const result = calculateRisk({ assessedAt: ASSESSED_AT, lastMovementAt: "invalid-date" });
   assert.deepEqual(result, { score: 0, level: "safe", factors: [] });
 });
+
+test("긴급 버튼·저전력·통신 지연·비정상 속도를 장치 위험으로 계산한다", () => {
+  const result = calculateRisk(normalInput({ emergencyButton: true, batteryLevel: 9, communicationDelayMinutes: 15, speedKmh: 18 }));
+  assert.equal(result.score, 100);
+  assert.deepEqual(result.factors.map(({ code }) => code), ["communication_delayed", "emergency_button", "low_battery", "abnormal_speed"]);
+});
+
+test("단기예보 강수는 강수량과 확률을 중복 가산하지 않는다", () => {
+  const result = calculateRisk(normalInput({ precipitationMm: 4, precipitationProbability: 90 }));
+  assert.equal(result.score, 10);
+  assert.equal(result.factors.filter(({ code }) => code === "heavy_precipitation").length, 1);
+});

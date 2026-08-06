@@ -1,4 +1,4 @@
-import type { BuoyLocation, MarineEnvironment, RiskAlert, RiskCoastSegment, RiskMarker } from "@/types/risk";
+import type { MarineEnvironment, RiskAlert, RiskCoastSegment, RiskMarker } from "@/types/risk";
 
 export const defaultEnvironment: MarineEnvironment = { weather: "풍랑주의보", waveHeight: "2.5 m", waterTemperature: "18.3 ℃", current: "1.2 knot", windSpeed: "8.4 m/s" };
 
@@ -18,12 +18,6 @@ export const riskMarkers: RiskMarker[] = [
   { id: "risk-south-vessel", target: "어선", region: "제주 남부", level: "위험", status: "danger", position: { left: 68, top: 76 }, latitude: 33.17, longitude: 126.61, warning: true },
   { id: "risk-ama-0178", target: "어선", region: "제주 서부", level: "경고", status: "warning", position: { left: 31, top: 76 }, latitude: 33.22, longitude: 126.25, warning: true },
   { id: "risk-west-user", target: "이용자", region: "제주 서부", level: "안전", status: "safe", position: { left: 22, top: 57 }, latitude: 33.34, longitude: 126.16 },
-];
-
-export const buoyLocations: BuoyLocation[] = [
-  { id: "buoy-northwest", latitude: 33.62, longitude: 126.19 },
-  { id: "buoy-east", latitude: 33.48, longitude: 127.0 },
-  { id: "buoy-southwest", latitude: 33.12, longitude: 126.21 },
 ];
 
 export const riskCoastSegments: RiskCoastSegment[] = [

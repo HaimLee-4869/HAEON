@@ -10,7 +10,7 @@ export type MonitoringSnapshot = {
 
 export type OrganizationSummary = { id: string; name: string; region: string; type: string };
 export type DeviceSummary = { id: string; code: string; type: string; status: string; batteryLevel: number | null; assignedUserId: string | null; lastCommunicatedAt: string | null };
-export type AlertSummary = { id: string; title: string; message: string; severity: string; status: string; occurredAt: string; userId: string | null; deviceId: string | null };
+export type AlertSummary = { id: string; title: string; message: string; severity: string; status: string; occurredAt: string; acknowledgedAt: string | null; responseStartedAt: string | null; resolvedAt: string | null; assignedProfileId: string | null; userId: string | null; deviceId: string | null };
 
 export type RiskSnapshot = {
   alerts: readonly RiskAlert[];

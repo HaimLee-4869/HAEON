@@ -65,6 +65,16 @@ export function calculateRisk(input: RiskInput): RiskResult {
   if (inactivity) factors.push(inactivity);
   if (input.isInDangerZone === true) factors.push(createFactor("danger_zone_entry", "location", 30, "지정 위험구역 진입"));
   if (input.communicationStatus === "offline") factors.push(createFactor("communication_lost", "device", 20, "장치 통신 끊김"));
+  else if (typeof input.communicationDelayMinutes === "number" && input.communicationDelayMinutes >= 10) {
+    factors.push(createFactor("communication_delayed", "device", input.communicationDelayMinutes >= 30 ? 20 : 10, `마지막 통신 후 ${Math.floor(input.communicationDelayMinutes)}분 경과`));
+  }
+  if (input.emergencyButton === true) factors.push(createFactor("emergency_button", "device", 60, "긴급 버튼 신호"));
+  if (typeof input.batteryLevel === "number" && input.batteryLevel <= 20) {
+    factors.push(createFactor("low_battery", "device", input.batteryLevel <= 10 ? 20 : 10, `배터리 ${input.batteryLevel}%`));
+  }
+  if (typeof input.speedKmh === "number" && input.speedKmh >= 15) {
+    factors.push(createFactor("abnormal_speed", "activity", 15, `비정상 이동속도 ${input.speedKmh.toFixed(1)}km/h`));
+  }
   if (hasStartedWork(input.workStartedAt, input.assessedAt) && isPast(input.plannedWorkEndAt, input.assessedAt)) {
     factors.push(createFactor("work_overtime", "work", 15, "작업 예정 종료시간 초과"));
   }
@@ -77,6 +87,12 @@ export function calculateRisk(input: RiskInput): RiskResult {
   }
   if (typeof input.waterTemperatureC === "number" && Number.isFinite(input.waterTemperatureC) && input.waterTemperatureC <= 12) {
     factors.push(createFactor("low_water_temperature", "ocean", 20, `저수온 ${input.waterTemperatureC.toFixed(1)}℃`));
+  }
+  if (typeof input.precipitationMm === "number" && Number.isFinite(input.precipitationMm) && input.precipitationMm > 0) {
+    const precipitationScore = input.precipitationMm >= 10 ? 20 : input.precipitationMm >= 3 ? 10 : 5;
+    factors.push(createFactor("heavy_precipitation", "weather", precipitationScore, `단기예보 강수 ${input.precipitationMm.toFixed(1)}mm`));
+  } else if (typeof input.precipitationProbability === "number" && input.precipitationProbability >= 70) {
+    factors.push(createFactor("heavy_precipitation", "weather", 5, `단기예보 강수확률 ${input.precipitationProbability.toFixed(0)}%`));
   }
 
   const weatherRiskCount = [weatherAlert, wind, wave].filter((factor) => factor !== null).length;
