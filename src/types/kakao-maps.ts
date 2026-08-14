@@ -1,6 +1,7 @@
 export type KakaoLatLng = object;
 
 export interface KakaoMapInstance {
+  getCenter(): { getLat(): number; getLng(): number };
   getLevel(): number;
   setLevel(level: number, options?: { anchor?: KakaoLatLng; animate?: boolean }): void;
   setCenter(position: KakaoLatLng): void;

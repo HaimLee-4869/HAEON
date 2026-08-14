@@ -14,10 +14,15 @@ export function publicDataSuccessResponse(service: PublicDataService, data: Norm
 
 export function publicDataErrorResponse(service: PublicDataService, error: unknown) {
   const code = isPublicDataError(error) ? error.code : "UPSTREAM_ERROR";
-  if (service === "tidal-current" && code === "NO_DATA") {
-    return NextResponse.json({ status: "no_data", data: null, message: "현재 조류 관측 데이터가 없습니다.", source: "public_data", service, observedAt: null }, {
-      status: 200, headers: { "Cache-Control": "no-store" },
-    });
+  if (code === "NO_DATA" && (service === "tidal-current" || service === "weather-alert")) {
+    return NextResponse.json({
+      status: "no_data",
+      data: service === "weather-alert" ? [] : null,
+      message: "현재 조회 가능한 데이터가 없습니다.",
+      source: "public_data",
+      service,
+      observedAt: null,
+    }, { status: 200, headers: { "Cache-Control": "no-store" } });
   }
   return NextResponse.json(
     { error: { code, message: code === "NO_DATA" ? "현재 조회 가능한 데이터가 없습니다." : "공공데이터를 조회하지 못했습니다." } },

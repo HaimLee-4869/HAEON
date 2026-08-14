@@ -6,6 +6,7 @@ import { publicDataClients } from "./clients";
 import { createJejuRequest, PUBLIC_DATA_CACHE_SECONDS } from "./jeju";
 import { publicDataErrorResponse, publicDataSuccessResponse } from "./route-response";
 import type { NormalizedPublicDataResponse, PublicDataService } from "./types";
+import { withPublicDataCors } from "./cors";
 
 const clients = {
   "weather-alert": publicDataClients.weatherAlert,
@@ -35,7 +36,7 @@ export function createPublicDataRoute(
   service: PublicDataService,
   fetcher: (service: PublicDataService, searchParams?: URLSearchParams) => Promise<NormalizedPublicDataResponse> = fetchPublicData,
 ) {
-  return async function GET(request: NextRequest): Promise<NextResponse> {
+  return withPublicDataCors(async function GET(request: NextRequest): Promise<NextResponse> {
     try {
       const data = await fetcher(service, request.nextUrl.searchParams);
       const maxAge = PUBLIC_DATA_CACHE_SECONDS[service];
@@ -43,5 +44,5 @@ export function createPublicDataRoute(
     } catch (error: unknown) {
       return publicDataErrorResponse(service, error);
     }
-  };
+  });
 }

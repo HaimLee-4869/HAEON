@@ -1,0 +1,11 @@
+.root { position: fixed; inset: 0; overflow: hidden; background: #eef1f5; }
+.map { width: 100%; height: 100%; }
+.status { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; color: #4f5668; background: #f4f6fa; text-align: center; font: 600 14px/1.6 system-ui, sans-serif; }
+.error { color: #a72b2b; background: #fff5f5; }
+.root :global(.haeon-bridge-marker) { width: 30px; height: 30px; display: grid; place-items: center; border: 3px solid white; border-radius: 50%; color: white; box-shadow: 0 3px 10px #26364d66; cursor: pointer; font: 800 11px system-ui; }
+.root :global(.haeon-bridge-marker.safe) { background: #1ea66a; }
+.root :global(.haeon-bridge-marker.caution) { background: #f5aa1c; }
+.root :global(.haeon-bridge-marker.warning) { background: #f07d2f; }
+.root :global(.haeon-bridge-marker.danger) { background: #e54242; }
+.root :global(.haeon-bridge-marker.disconnected) { background: #7f8797; }
+.root :global(.haeon-bridge-marker.selected) { outline: 4px solid #5b31e655; transform: scale(1.15); }
