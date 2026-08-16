@@ -35,19 +35,19 @@ function hasStartedWork(startedAt: string | null | undefined, assessedAt: string
   return Number.isFinite(startedTime) && Number.isFinite(assessedTime) && startedTime <= assessedTime;
 }
 
-const ACTIVE_WORK_ACTIVITY_STATUSES = new Set([
-  "working", "diving", "moving", "moving_high_wave", "stationary", "idle",
-  "departing", "returning", "danger_zone",
-]);
+function hasActiveWorkSession(input: RiskInput): boolean {
+  return input.workSessionStatus === "active" && !input.workEndedAt && hasStartedWork(input.workStartedAt, input.assessedAt);
+}
 
-function hasActiveWork(input: RiskInput): boolean {
-  if (input.workSessionStatus === "active") return !input.workEndedAt;
-  const status = input.activityStatus?.trim().toLowerCase();
-  return status ? ACTIVE_WORK_ACTIVITY_STATUSES.has(status) : false;
+function isAtOrAfter(timestamp: string | null | undefined, lowerBound: string | null | undefined): boolean {
+  if (!timestamp || !lowerBound) return false;
+  const timestampTime = Date.parse(timestamp);
+  const lowerBoundTime = Date.parse(lowerBound);
+  return Number.isFinite(timestampTime) && Number.isFinite(lowerBoundTime) && timestampTime >= lowerBoundTime;
 }
 
 function evaluateInactivity(input: RiskInput): RiskFactor | null {
-  if (!hasActiveWork(input)) return null;
+  if (!hasActiveWorkSession(input) || !isAtOrAfter(input.lastMovementAt, input.workStartedAt)) return null;
   const minutes = elapsedMinutes(input.lastMovementAt, input.assessedAt);
   if (minutes === null) return null;
   if (minutes >= 60) return createFactor("prolonged_inactivity", "activity", 35, `마지막 움직임 이후 ${Math.floor(minutes)}분 경과`);
@@ -90,7 +90,11 @@ export function calculateRisk(input: RiskInput): RiskResult {
   const weatherAlert = evaluateWeatherAlert(input);
   const wind = evaluateWind(input);
   const wave = evaluateWave(input);
-  const communicationDelay = communicationDelayMinutes(input);
+  const activeWorkSession = hasActiveWorkSession(input);
+  const hasCommunicationDuringSession = isAtOrAfter(input.lastCommunicationAt, input.workStartedAt);
+  const communicationDelay = activeWorkSession && input.hasAssignedDevice === true && hasCommunicationDuringSession
+    ? communicationDelayMinutes(input)
+    : null;
 
   if (inactivity) factors.push(inactivity);
   if (input.isInDangerZone === true) factors.push(createFactor("danger_zone_entry", "location", 30, "지정 위험구역 진입"));
@@ -106,9 +110,7 @@ export function calculateRisk(input: RiskInput): RiskResult {
     factors.push(createFactor("abnormal_speed", "activity", 15, `비정상 이동속도 ${input.speedKmh.toFixed(1)}km/h`));
   }
   if (
-    input.workSessionStatus === "active" &&
-    !input.workEndedAt &&
-    hasStartedWork(input.workStartedAt, input.assessedAt) &&
+    activeWorkSession &&
     isPast(input.plannedWorkEndAt, input.assessedAt)
   ) {
     factors.push(createFactor("work_overtime", "work", 15, "작업 예정 종료시간 초과"));

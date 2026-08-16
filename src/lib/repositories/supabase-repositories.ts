@@ -277,6 +277,7 @@ function toRiskAlerts(data: RepositoryData): RiskAlert[] {
       waveHeightM: numberFactor(factors, "waveHeightM"),
       waterTemperatureC: numberFactor(factors, "waterTemperatureC"),
       communicationStatus: device?.status === "online" || device?.status === "offline" || device?.status === "maintenance" ? device.status : "unknown",
+      hasAssignedDevice: device?.assigned_haenyeo_id === alert.haenyeo_id,
       lastCommunicationAt: device?.last_communicated_at ?? null,
       isInDangerZone: booleanFactor(factors, "isInDangerZone"),
       weatherAlert: (() => {
