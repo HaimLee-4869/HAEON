@@ -1,6 +1,7 @@
 export type RiskLevel = "safe" | "caution" | "warning" | "danger";
 export type WeatherAlert = "none" | "wave_advisory" | "wave_warning";
 export type DeviceCommunicationStatus = "online" | "offline" | "maintenance" | "unknown";
+export type WorkSessionStatus = "scheduled" | "active" | "completed" | "cancelled";
 
 export type RiskPosition = {
   latitude: number;
@@ -14,6 +15,8 @@ export type RiskInput = {
   lastMovementAt?: string | null;
   workStartedAt?: string | null;
   plannedWorkEndAt?: string | null;
+  workEndedAt?: string | null;
+  workSessionStatus?: WorkSessionStatus | null;
   weatherAlert?: WeatherAlert | null;
   windSpeedMps?: number | null;
   maxWindSpeedMps?: number | null;
@@ -31,6 +34,7 @@ export type RiskInput = {
   emergencyButton?: boolean | null;
   speedKmh?: number | null;
   communicationDelayMinutes?: number | null;
+  lastCommunicationAt?: string | null;
 };
 
 export type RiskFactorCode =
