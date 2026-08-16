@@ -43,21 +43,6 @@ describe("Supabase repositories", () => {
     expect(snapshot.updatedAtLabel).toContain("업데이트");
   });
 
-  it("derives map and user levels from the common score thresholds", async () => {
-    const mismatchedGateway: RepositoryDataGateway = {
-      async load() {
-        return {
-          ...data,
-          riskScores: [{ ...data.riskScores[0], score: 23, level: "safe" as const }],
-        };
-      },
-    };
-    const monitoring = await new SupabaseMonitoringRepository(mismatchedGateway).getMonitoringSnapshot();
-    const risk = await new SupabaseRiskRepository(mismatchedGateway).getRiskSnapshot();
-    expect(monitoring.users[0]).toMatchObject({ riskScore: 23, status: "caution", statusLabel: "주의" });
-    expect(risk.markers[0]).toMatchObject({ score: 23, status: "caution", level: "주의" });
-  });
-
   it("keeps mock as the default and supports explicit selection", () => {
     expect(resolveRepositoryMode(undefined)).toBe("mock");
     expect(createRepositories({ mode: "mock" }).monitoring).toBeDefined();

@@ -1,7 +1,6 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 
 import type { RiskInput } from "@/domain/risk/risk-types";
-import { getRiskLevel } from "@/domain/risk/risk-rules";
 import type {
   MonitoringRepository,
   MonitoringSnapshot,
@@ -168,7 +167,7 @@ function region(value: string): RiskRegion {
 
 function status(device: DeviceRow | undefined, score: RiskScoreRow | undefined): MonitoringStatus {
   if (!device || device.status !== "online") return "offline";
-  return score ? getRiskLevel(score.score) : "safe";
+  return score && score.level in riskLabels ? score.level as MonitoringStatus : "safe";
 }
 
 function objectFactor(value: Json): Record<string, Json | undefined> {
@@ -225,13 +224,13 @@ function toRiskMarkers(data: RepositoryData): RiskMarker[] {
   return data.riskScores.flatMap((score) => {
     const person = data.haenyeo.find(({ id }) => id === score.haenyeo_id);
     const location = data.locations.find(({ haenyeo_id }) => haenyeo_id === score.haenyeo_id);
-    if (!person || !location) return [];
-    const markerStatus = getRiskLevel(score.score);
+    if (!person || !location || !(score.level in riskLabels)) return [];
+    const markerStatus = score.level as MonitoringStatus;
     return [{
       id: score.id,
       target: person.user_type === "haenyeo" ? "해녀" : "이용자",
       region: region(person.activity_region),
-      level: riskLabels[markerStatus],
+      level: riskLabels[score.level],
       status: markerStatus,
       position: position(location.latitude, location.longitude),
       latitude: location.latitude,
