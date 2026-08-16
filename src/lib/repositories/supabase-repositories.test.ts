@@ -17,7 +17,7 @@ const data = {
   devices: [{ id: "device-1", device_code: "DEV-1", device_type: "wearable", network_type: "lte", status: "online", battery_level: 80, assigned_haenyeo_id: "person-1", last_communicated_at: "2026-08-06T01:00:00Z", created_at: "2026-08-01T00:00:00Z", updated_at: "2026-08-01T00:00:00Z" }],
   locations: [{ id: "location-1", device_id: "device-1", haenyeo_id: "person-1", latitude: 33.4, longitude: 126.8, location: null, speed_kmh: 1.25, activity_status: "diving", measured_at: "2026-08-06T01:01:00Z", created_at: "2026-08-06T01:01:00Z", emergency_button: false, raw_payload: null, sequence_number: null, signal_strength: null }],
   sessions: [{ id: "session-1", haenyeo_id: "person-1", device_id: "device-1", started_at: "2026-08-06T00:00:00Z", ended_at: null, departure_location: null, returned_safely: null, status: "active", created_at: "2026-08-06T00:00:00Z", updated_at: "2026-08-06T00:00:00Z" }],
-  riskScores: [{ id: "risk-1", haenyeo_id: "person-1", device_id: "device-1", score: 88, level: "danger", factors: { waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true, plannedWorkEndAt: "2026-08-06T01:01:30Z" }, calculated_at: "2026-08-06T01:02:00Z", created_at: "2026-08-06T01:02:00Z" }],
+  riskScores: [{ id: "risk-1", haenyeo_id: "person-1", device_id: "device-1", score: 88, level: "danger", factors: { waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true }, calculated_at: "2026-08-06T01:02:00Z", created_at: "2026-08-06T01:02:00Z" }],
   alerts: [{ id: "alert-1", haenyeo_id: "person-1", device_id: "device-1", assigned_profile_id: null, type: "danger_zone", severity: "danger", title: "위험구역 접근", message: "즉시 확인 필요", location: null, status: "open", occurred_at: "2026-08-06T01:03:00Z", acknowledged_at: null, response_started_at: null, resolved_at: null, created_at: "2026-08-06T01:03:00Z", updated_at: "2026-08-06T01:03:00Z" }],
 } satisfies Awaited<ReturnType<RepositoryDataGateway["load"]>>;
 
@@ -38,29 +38,9 @@ describe("Supabase repositories", () => {
     expect(snapshot.markers[0]).toMatchObject({ id: "risk-1", level: "위험", status: "danger", warning: true });
     expect(snapshot.alerts[0]).toMatchObject({
       id: "alert-1", tone: "red", icon: "alert", markerId: "risk-1",
-      riskInput: {
-        waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true,
-        workSessionStatus: "active", plannedWorkEndAt: "2026-08-06T01:01:30Z",
-        lastCommunicationAt: "2026-08-06T01:00:00Z",
-      },
+      riskInput: { waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true },
     });
     expect(snapshot.updatedAtLabel).toContain("업데이트");
-  });
-
-  it("does not reuse a completed session end as an active planned end", async () => {
-    const completedGateway: RepositoryDataGateway = {
-      async load() {
-        return {
-          ...data,
-          sessions: [{ ...data.sessions[0], status: "completed", ended_at: "2026-08-06T01:00:00Z", returned_safely: true }],
-          riskScores: [{ ...data.riskScores[0], factors: {} }],
-        };
-      },
-    };
-    const snapshot = await new SupabaseRiskRepository(completedGateway).getRiskSnapshot();
-    expect(snapshot.alerts[0]?.riskInput).toMatchObject({
-      workSessionStatus: null, workStartedAt: null, plannedWorkEndAt: null, workEndedAt: null,
-    });
   });
 
   it("derives map and user levels from the common score thresholds", async () => {

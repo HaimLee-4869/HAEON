@@ -5,11 +5,10 @@ const MINUTE_MS = 60_000;
 
 function applyScoreLimit(factors: readonly RiskFactor[]): RiskFactor[] {
   let remaining = RISK_SCORE_LIMIT;
-  return factors.flatMap((factor) => {
-    if (remaining <= 0) return [];
+  return factors.map((factor) => {
     const appliedScore = Math.min(factor.score, remaining);
     remaining -= appliedScore;
-    return [appliedScore === factor.score ? factor : { ...factor, score: appliedScore }];
+    return appliedScore === factor.score ? factor : { ...factor, score: appliedScore };
   });
 }
 
@@ -35,31 +34,12 @@ function hasStartedWork(startedAt: string | null | undefined, assessedAt: string
   return Number.isFinite(startedTime) && Number.isFinite(assessedTime) && startedTime <= assessedTime;
 }
 
-const ACTIVE_WORK_ACTIVITY_STATUSES = new Set([
-  "working", "diving", "moving", "moving_high_wave", "stationary", "idle",
-  "departing", "returning", "danger_zone",
-]);
-
-function hasActiveWork(input: RiskInput): boolean {
-  if (input.workSessionStatus === "active") return !input.workEndedAt;
-  const status = input.activityStatus?.trim().toLowerCase();
-  return status ? ACTIVE_WORK_ACTIVITY_STATUSES.has(status) : false;
-}
-
 function evaluateInactivity(input: RiskInput): RiskFactor | null {
-  if (!hasActiveWork(input)) return null;
   const minutes = elapsedMinutes(input.lastMovementAt, input.assessedAt);
   if (minutes === null) return null;
   if (minutes >= 60) return createFactor("prolonged_inactivity", "activity", 35, `마지막 움직임 이후 ${Math.floor(minutes)}분 경과`);
   if (minutes >= 30) return createFactor("prolonged_inactivity", "activity", 20, `마지막 움직임 이후 ${Math.floor(minutes)}분 경과`);
   return null;
-}
-
-function communicationDelayMinutes(input: RiskInput): number | null {
-  if (typeof input.communicationDelayMinutes === "number" && Number.isFinite(input.communicationDelayMinutes)) {
-    return input.communicationDelayMinutes >= 0 ? input.communicationDelayMinutes : null;
-  }
-  return elapsedMinutes(input.lastCommunicationAt, input.assessedAt);
 }
 
 function evaluateWeatherAlert(input: RiskInput): RiskFactor | null {
@@ -90,13 +70,12 @@ export function calculateRisk(input: RiskInput): RiskResult {
   const weatherAlert = evaluateWeatherAlert(input);
   const wind = evaluateWind(input);
   const wave = evaluateWave(input);
-  const communicationDelay = communicationDelayMinutes(input);
 
   if (inactivity) factors.push(inactivity);
   if (input.isInDangerZone === true) factors.push(createFactor("danger_zone_entry", "location", 30, "지정 위험구역 진입"));
   if (input.communicationStatus === "offline") factors.push(createFactor("communication_lost", "device", 20, "장치 통신 끊김"));
-  else if (communicationDelay !== null && communicationDelay >= 10) {
-    factors.push(createFactor("communication_delayed", "device", communicationDelay >= 30 ? 20 : 10, `마지막 통신 후 ${Math.floor(communicationDelay)}분 경과`));
+  else if (typeof input.communicationDelayMinutes === "number" && input.communicationDelayMinutes >= 10) {
+    factors.push(createFactor("communication_delayed", "device", input.communicationDelayMinutes >= 30 ? 20 : 10, `마지막 통신 후 ${Math.floor(input.communicationDelayMinutes)}분 경과`));
   }
   if (input.emergencyButton === true) factors.push(createFactor("emergency_button", "device", 60, "긴급 버튼 신호"));
   if (typeof input.batteryLevel === "number" && input.batteryLevel <= 20) {
@@ -105,12 +84,7 @@ export function calculateRisk(input: RiskInput): RiskResult {
   if (typeof input.speedKmh === "number" && input.speedKmh >= 15) {
     factors.push(createFactor("abnormal_speed", "activity", 15, `비정상 이동속도 ${input.speedKmh.toFixed(1)}km/h`));
   }
-  if (
-    input.workSessionStatus === "active" &&
-    !input.workEndedAt &&
-    hasStartedWork(input.workStartedAt, input.assessedAt) &&
-    isPast(input.plannedWorkEndAt, input.assessedAt)
-  ) {
+  if (hasStartedWork(input.workStartedAt, input.assessedAt) && isPast(input.plannedWorkEndAt, input.assessedAt)) {
     factors.push(createFactor("work_overtime", "work", 15, "작업 예정 종료시간 초과"));
   }
   if (weatherAlert) factors.push(weatherAlert);

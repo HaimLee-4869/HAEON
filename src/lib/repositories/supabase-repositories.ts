@@ -183,12 +183,6 @@ function stringFactor(factors: Record<string, Json | undefined>, key: string): s
   return typeof factors[key] === "string" ? factors[key] : null;
 }
 
-function sessionStatus(value: string | undefined): RiskInput["workSessionStatus"] {
-  return value === "scheduled" || value === "active" || value === "completed" || value === "cancelled"
-    ? value
-    : null;
-}
-
 function booleanFactor(factors: Record<string, Json | undefined>, key: string): boolean | null {
   return typeof factors[key] === "boolean" ? factors[key] : null;
 }
@@ -259,9 +253,7 @@ function toRiskAlerts(data: RepositoryData): RiskAlert[] {
   return data.alerts.filter((alert) => alert.status === "open").map((alert) => {
     const location = data.locations.find(({ haenyeo_id }) => haenyeo_id === alert.haenyeo_id);
     const device = data.devices.find(({ id }) => id === alert.device_id);
-    const session = data.sessions.find(({ haenyeo_id, status, ended_at }) =>
-      haenyeo_id === alert.haenyeo_id && status === "active" && ended_at === null,
-    );
+    const session = data.sessions.find(({ haenyeo_id }) => haenyeo_id === alert.haenyeo_id);
     const score = data.riskScores.find(({ haenyeo_id }) => haenyeo_id === alert.haenyeo_id);
     const factors = objectFactor(score?.factors ?? {});
     const riskInput: RiskInput = {
@@ -270,14 +262,11 @@ function toRiskAlerts(data: RepositoryData): RiskAlert[] {
       activityStatus: location?.activity_status ?? null,
       lastMovementAt: location?.measured_at ?? null,
       workStartedAt: session?.started_at ?? null,
-      plannedWorkEndAt: stringFactor(factors, "plannedWorkEndAt"),
-      workEndedAt: session?.ended_at ?? null,
-      workSessionStatus: sessionStatus(session?.status),
+      plannedWorkEndAt: session?.ended_at ?? null,
       windSpeedMps: numberFactor(factors, "windSpeedMps"),
       waveHeightM: numberFactor(factors, "waveHeightM"),
       waterTemperatureC: numberFactor(factors, "waterTemperatureC"),
       communicationStatus: device?.status === "online" || device?.status === "offline" || device?.status === "maintenance" ? device.status : "unknown",
-      lastCommunicationAt: device?.last_communicated_at ?? null,
       isInDangerZone: booleanFactor(factors, "isInDangerZone"),
       weatherAlert: (() => {
         const value = stringFactor(factors, "weatherAlert");
