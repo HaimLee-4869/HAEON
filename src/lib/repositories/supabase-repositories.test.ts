@@ -42,7 +42,6 @@ describe("Supabase repositories", () => {
         waveHeightM: 2.7, weatherAlert: "wave_warning", isInDangerZone: true,
         workSessionStatus: "active", plannedWorkEndAt: "2026-08-06T01:01:30Z",
         lastCommunicationAt: "2026-08-06T01:00:00Z",
-        hasAssignedDevice: true,
       },
     });
     expect(snapshot.updatedAtLabel).toContain("업데이트");

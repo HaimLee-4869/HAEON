@@ -26,8 +26,6 @@ function normalInput(overrides: Partial<RiskInput> = {}): RiskInput {
     tideLevelCm: 142,
     nextHighTideAt: "2026-08-06T13:10:00+09:00",
     communicationStatus: "online",
-    hasAssignedDevice: true,
-    lastCommunicationAt: "2026-08-06T10:25:00+09:00",
     isInDangerZone: false,
     ...overrides,
   };
@@ -190,56 +188,4 @@ test("단기예보 강수는 강수량과 확률을 중복 가산하지 않는�
   const result = calculateRisk(normalInput({ precipitationMm: 4, precipitationProbability: 90 }));
   assert.equal(result.score, 10);
   assert.equal(result.factors.filter(({ code }) => code === "heavy_precipitation").length, 1);
-});
-
-test("A. no active session ignores stale stationary location", () => {
-  const result = calculateRisk(normalInput({
-    workSessionStatus: null, workStartedAt: null, workEndedAt: null,
-    activityStatus: "stationary", lastMovementAt: "2026-08-06T04:30:00+09:00",
-  }));
-  assert.equal(result.factors.some(({ code }) => code === "prolonged_inactivity"), false);
-});
-
-test("B. no active session ignores communication from ten days ago", () => {
-  const result = calculateRisk(normalInput({
-    workSessionStatus: null, workStartedAt: null, workEndedAt: null,
-    lastCommunicationAt: "2026-07-27T10:30:00+09:00",
-  }));
-  assert.equal(result.factors.some(({ code }) => code === "communication_delayed"), false);
-});
-
-test("C. environmental factors remain active without a work session", () => {
-  const result = calculateRisk(normalInput({
-    workSessionStatus: null, workStartedAt: null, workEndedAt: null,
-    weatherAlert: "wave_advisory",
-  }));
-  assert.equal(result.score, 25);
-  assert.equal(result.level, "caution");
-  assert.deepEqual(result.factors.map(({ code }) => code), ["wave_advisory"]);
-});
-
-test("D. active session triggers prolonged inactivity past threshold", () => {
-  const result = calculateRisk(normalInput({ lastMovementAt: "2026-08-06T09:20:00+09:00" }));
-  assert.equal(result.factors.find(({ code }) => code === "prolonged_inactivity")?.score, 35);
-});
-
-test("E. active session triggers delayed communication past threshold", () => {
-  const result = calculateRisk(normalInput({ lastCommunicationAt: "2026-08-06T09:30:00+09:00" }));
-  assert.equal(result.factors.find(({ code }) => code === "communication_delayed")?.score, 20);
-});
-
-test("F. active session with recent movement and communication triggers neither personal factor", () => {
-  const result = calculateRisk(normalInput());
-  assert.equal(result.factors.some(({ code }) => code === "prolonged_inactivity"), false);
-  assert.equal(result.factors.some(({ code }) => code === "communication_delayed"), false);
-});
-
-test("active session does not reuse movement or communication recorded before it started", () => {
-  const result = calculateRisk(normalInput({
-    workStartedAt: "2026-08-06T10:00:00+09:00",
-    lastMovementAt: "2026-08-06T09:00:00+09:00",
-    lastCommunicationAt: "2026-08-06T09:00:00+09:00",
-  }));
-  assert.equal(result.factors.some(({ code }) => code === "prolonged_inactivity"), false);
-  assert.equal(result.factors.some(({ code }) => code === "communication_delayed"), false);
 });

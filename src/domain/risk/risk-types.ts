@@ -27,7 +27,6 @@ export type RiskInput = {
   tideLevelCm?: number | null;
   nextHighTideAt?: string | null;
   communicationStatus?: DeviceCommunicationStatus | null;
-  hasAssignedDevice?: boolean | null;
   isInDangerZone?: boolean | null;
   precipitationMm?: number | null;
   precipitationProbability?: number | null;
