@@ -612,11 +612,12 @@ button {
 
 .risk-summary-card { padding: 20px; overflow: hidden; }
 .risk-summary-card > h2 { margin-bottom: 18px; }
-.risk-summary-content { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.risk-summary-content { display: flex; align-items: center; gap: 18px; }
 .risk-gauge { position: relative; width: 108px; height: 108px; flex: 0 0 108px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--brand) 0 64%, #ece8ff 64% 100%); }
 .risk-gauge::after { content: ""; position: absolute; width: 76px; height: 76px; background: #fff; border-radius: 50%; }
 .risk-gauge strong { z-index: 1; color: var(--brand); font-size: 24px; }
 .dynamic-dashboard-gauge { background: conic-gradient(var(--brand) 0 var(--risk-score), #ece8ff var(--risk-score) 100%); }
+.risk-summary-copy { min-width: 0; flex: 1; }
 .risk-summary-copy small { color: var(--muted); }
 .risk-summary-copy h3 { margin: 6px 0 8px; font-size: 22px; }
 .risk-summary-copy h3.safe { color: var(--safe); }
