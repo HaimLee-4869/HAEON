@@ -18,12 +18,6 @@ function scenarioFor(user: MonitoringUser): Exclude<PresentationScenario, "all">
   return "normal";
 }
 
-function sourceLabel(user: MonitoringUser): string {
-  if (user.dataSource === "simulation_telemetry") return "실증 시나리오";
-  if (user.dataSource === "field_device") return "현장 장치";
-  return "사전 구성 시나리오";
-}
-
 function getUserMarkerIcon(user: MonitoringUser): MapIconName {
   if (user.status === "danger" || user.status === "warning") return "alert";
   if (user.status === "offline") return "wifiOff";
@@ -34,13 +28,10 @@ function createUserPopup(user: MonitoringUser) {
   const card = document.createElement("article");
   card.className = `selected-user-card kakao-user-popup status-${user.status}`;
   const heading = document.createElement("h3");
-  heading.append(`해녀 사용자 : ${user.name} `);
-  const badge = document.createElement("span");
-  badge.textContent = user.statusLabel;
-  heading.appendChild(badge);
+  heading.append(`해녀 사용자 : ${user.name.replace(/^가상 사용자\s*/, "사용자 ")}`);
   card.appendChild(heading);
   const list = document.createElement("dl");
-  [["배정 장치", user.deviceId ?? "미배정"], ["수집 방식", sourceLabel(user)], ["시연 시나리오", scenarioFor(user) === "emergency" ? "긴급 대응" : scenarioFor(user) === "danger_zone" ? "위험구역 접근" : "정상 작업"], ["마지막 통신", user.lastCommunicatedAt ? new Date(user.lastCommunicatedAt).toLocaleString("ko-KR") : "통신 기록 없음"], ["배터리", user.batteryLevel === null || user.batteryLevel === undefined ? "데이터 없음" : `${user.batteryLevel}%`], ["활동 상태", user.activity], ["좌표", `${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`]].forEach(([term, description]) => {
+  [["위험 단계", user.statusLabel], ["배정 장치", user.deviceId ?? "미배정"], ["마지막 통신", user.lastCommunicatedAt ? new Date(user.lastCommunicatedAt).toLocaleString("ko-KR") : "통신 기록 없음"], ["배터리", user.batteryLevel === null || user.batteryLevel === undefined ? "데이터 없음" : `${user.batteryLevel}%`], ["활동 상태", user.activity], ["좌표", `${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`]].forEach(([term, description]) => {
     const dt = document.createElement("dt"); dt.textContent = term;
     const dd = document.createElement("dd"); dd.textContent = description;
     list.append(dt, dd);
