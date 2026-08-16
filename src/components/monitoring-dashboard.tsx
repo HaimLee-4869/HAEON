@@ -14,6 +14,7 @@ import { MonitoringMap } from "@/components/monitoring-map";
 import { PublicDataStatus } from "@/components/public-data-status";
 import { usePublicData } from "@/hooks/use-public-data";
 import { calculateRisk } from "@/domain/risk/risk-engine";
+import { getRiskLevel } from "@/domain/risk/risk-rules";
 import { useMonitoringSnapshot } from "@/hooks/use-monitoring-snapshot";
 import { RepositoryState } from "@/components/repository-state";
 import { formatCurrentObservation } from "@/lib/public-data/dashboard-adapter";
@@ -69,13 +70,13 @@ export function MonitoringDashboard() {
   const snapshot = useMonitoringSnapshot();
   const { marine, riskInput, status, issues, tidalCurrentNoData } = usePublicData();
   const risk = calculateRisk(riskInput);
-  const riskLabel = { safe: "안전", caution: "주의", warning: "경고", danger: "위험" }[risk.level];
   const updateTime = new Intl.DateTimeFormat("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(marine.updatedAt));
   if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
   const users = snapshot.data?.users ?? [];
   const latestDatabaseRisk = users.reduce<(typeof users)[number] | null>((latest, user) => user.riskScore !== null && user.riskScore !== undefined && (!latest || (user.riskScore ?? -1) > (latest.riskScore ?? -1)) ? user : latest, null);
   const displayedRiskScore = latestDatabaseRisk?.riskScore ?? risk.score;
-  const displayedRiskLabel = latestDatabaseRisk ? latestDatabaseRisk.statusLabel : riskLabel;
+  const displayedRiskLevel = getRiskLevel(displayedRiskScore);
+  const displayedRiskLabel = { safe: "안전", caution: "주의", warning: "경고", danger: "위험" }[displayedRiskLevel];
   const dbAlerts = snapshot.data?.alerts.filter((item) => item.status === "open") ?? [];
   const metrics: Metric[] = [
     { label: "모니터링 사용자", value: String(users.length), unit: "명", change: "RLS 조회 범위" },
@@ -98,7 +99,7 @@ export function MonitoringDashboard() {
             <div className="risk-gauge dynamic-dashboard-gauge" style={{ "--risk-score": `${displayedRiskScore}%` } as React.CSSProperties}><strong>{displayedRiskScore}점</strong></div>
             <div className="risk-summary-copy">
               <small>규칙 기반 위험점수</small>
-              <h3>{displayedRiskLabel} 단계</h3>
+              <h3 className={displayedRiskLevel}>{displayedRiskLabel} 단계</h3>
               <p>{risk.factors[0]?.description ?? marine.marineForecast}<br />업데이트 {updateTime}</p>
             </div>
           </div>

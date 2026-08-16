@@ -1,9 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { calculateRisk } from "./risk-engine.ts";
+import { getRiskLevel } from "./risk-rules.ts";
 import type { RiskInput } from "./risk-types.ts";
 
 const ASSESSED_AT = "2026-08-06T10:30:00+09:00";
+
+test("위험점수 경계값을 공통 위험등급 기준으로 분류한다", () => {
+  const cases = [
+    [0, "safe"],
+    [19, "safe"],
+    [20, "caution"],
+    [44, "caution"],
+    [45, "warning"],
+    [58, "warning"],
+    [69, "warning"],
+    [70, "danger"],
+    [100, "danger"],
+  ] as const;
+
+  for (const [score, expected] of cases) {
+    assert.equal(getRiskLevel(score), expected, `${score}점`);
+  }
+});
 
 function normalInput(overrides: Partial<RiskInput> = {}): RiskInput {
   return {
