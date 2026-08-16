@@ -3,6 +3,15 @@ import type { RiskFactor, RiskInput, RiskResult } from "./risk-types.ts";
 
 const MINUTE_MS = 60_000;
 
+function applyScoreLimit(factors: readonly RiskFactor[]): RiskFactor[] {
+  let remaining = RISK_SCORE_LIMIT;
+  return factors.map((factor) => {
+    const appliedScore = Math.min(factor.score, remaining);
+    remaining -= appliedScore;
+    return appliedScore === factor.score ? factor : { ...factor, score: appliedScore };
+  });
+}
+
 function elapsedMinutes(from: string | null | undefined, to: string): number | null {
   if (!from) return null;
   const fromTime = Date.parse(from);
@@ -101,6 +110,7 @@ export function calculateRisk(input: RiskInput): RiskResult {
     factors.push(createFactor("compound_weather", "weather", compoundScore, `기상특보·풍속·파고 복합위험 ${weatherRiskCount}개`));
   }
 
-  const score = Math.min(RISK_SCORE_LIMIT, factors.reduce((total, factor) => total + factor.score, 0));
-  return { score, level: getRiskLevel(score), factors };
+  const appliedFactors = applyScoreLimit(factors);
+  const score = appliedFactors.reduce((total, factor) => total + factor.score, 0);
+  return { score, level: getRiskLevel(score), factors: appliedFactors };
 }

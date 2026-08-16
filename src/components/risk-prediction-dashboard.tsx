@@ -109,11 +109,10 @@ export function RiskPredictionDashboard() {
   const alerts = useMemo(() => snapshot.data?.alerts ?? [], [snapshot.data?.alerts]);
   const selectedAlert = alerts.find((alert) => alert.id === selectedAlertId) ?? alerts[0] ?? null;
   const combinedRiskInput = useMemo(() => ({ ...(selectedAlert?.riskInput ?? {}), ...publicRiskInput }), [selectedAlert, publicRiskInput]);
-  const selectedMarker = snapshot.data?.markers.find((marker) => marker.id === selectedAlert?.markerId) ?? snapshot.data?.markers[0];
-  const riskSummary = useMemo(() => {
-    const summary = toRiskSummary(calculateRisk(combinedRiskInput));
-    return selectedMarker?.score === undefined ? summary : { ...summary, score: selectedMarker.score, label: riskLevelLabels[selectedMarker.status === "offline" ? "safe" : selectedMarker.status] };
-  }, [combinedRiskInput, selectedMarker]);
+  const riskSummary = useMemo(
+    () => toRiskSummary(calculateRisk(combinedRiskInput)),
+    [combinedRiskInput],
+  );
 
   if (!snapshot.data && snapshot.status !== "ready") return <RepositoryState status={snapshot.status} error={snapshot.error} onRetry={snapshot.refresh} />;
   const markers = snapshot.data?.markers ?? [];
